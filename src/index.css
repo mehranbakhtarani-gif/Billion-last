@@ -2933,3 +2933,8 @@ html[data-reduce-motion="on"] dialog.lg-modal[open] > .lg-modal-card {
     min-width: 44px;
   }
 }
+
+[data-scroll-snap="x"] [role="tab"] {
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
