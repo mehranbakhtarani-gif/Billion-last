@@ -2922,3 +2922,14 @@ html[data-reduce-motion="on"] dialog.lg-modal[open] > .lg-modal-card {
 @media (prefers-reduced-motion: reduce) {
   [data-origin-motion], [data-pressable] { transform: none !important; }
 }
+
+@media (pointer: coarse) {
+  button:not([data-compact-target]),
+  [role="button"]:not([data-compact-target]) {
+    min-height: 44px;
+  }
+  button[aria-label]:not([data-compact-target]),
+  [role="button"][aria-label]:not([data-compact-target]) {
+    min-width: 44px;
+  }
+}
