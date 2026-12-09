@@ -248,6 +248,7 @@ export const ScrollableSegmentedStrip: React.FC<ScrollableSegmentedStripProps> =
 
       <div
         ref={scrollerRef}
+        data-scroll-snap="x"
         onScroll={measureOverflow}
         onWheel={handleWheel}
         style={
