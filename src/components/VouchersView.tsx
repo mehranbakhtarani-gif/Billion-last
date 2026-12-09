@@ -70,6 +70,7 @@ import { SmartSearchCombobox, SmartSearchOption } from './SmartSearchCombobox';
 import { FuzzyTableOption, FuzzyTableSearch } from './FuzzyTableSearch';
 import { VoiceInputButton } from './VoiceInputButton';
 import { MoneyInput } from './ui/MoneyInput';
+import { EmptyState } from './ui/EmptyState';
 import { VoucherTemplateBar } from './VoucherTemplateBar';
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import { VoucherTemplatesManagerModal } from './VoucherTemplatesManagerModal';
@@ -3162,6 +3163,26 @@ export const VouchersView: React.FC<{
                     });
                   })()}
                   </AnimatePresence>
+                  {sortedVouchers.length === 0 && (
+                    <EmptyState
+                      icon={ClipboardList}
+                      title="سندی مطابق جستجو یا فیلتر فعلی یافت نشد"
+                      description="فیلترهای وضعیت و جستجو را پاک کنید یا یک سند حسابداری جدید ثبت نمایید."
+                      hasActiveFilters={Boolean(search.trim() || statusFilter !== 'all' || onlyUnbalanced)}
+                      onResetFilters={() => {
+                        setSearch('');
+                        setStatusFilter('all');
+                        setOnlyUnbalanced(false);
+                        setActiveVoucherViewId('builtin-all');
+                      }}
+                      primaryActionLabel="ثبت سند جدید"
+                      onPrimaryAction={() => {
+                        setEditingVoucherId(null);
+                        setShowForm(true);
+                      }}
+                      compact
+                    />
+                  )}
                 </motion.div>
                 {voucherVirtualList.bottomPadding > 0 && (
                   <div

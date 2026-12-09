@@ -5,7 +5,7 @@ import { useOnlineStatus, usePWAInstall } from '../hooks/usePWAInstall';
 import { Z_LAYER } from '../lib/zIndex';
 
 export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
-  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const { isInstallable, isInstalled, isIOS, isAndroid, install } = usePWAInstall();
   const [showGuide, setShowGuide] = useState(false);
 
   if (isInstalled) {
@@ -36,7 +36,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
       <Modal
         open={showGuide}
         onOpenChange={setShowGuide}
-        title="نصب نسخه دسکتاپ و موبایل (PWA) هلو Apex"
+        title="نصب اپلیکیشن مستقل Billion.co (بدون آیکون مرورگر)"
         footer={
           <GlisseButton
             type="button"
@@ -50,26 +50,123 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
         <div dir="rtl" className="space-y-3.5 text-sm text-slate-700 dark:text-slate-200 leading-relaxed text-right">
           <div className="p-3.5 rounded-2xl bg-white/55 dark:bg-white/[0.06] border border-white/60 dark:border-white/[0.10] space-y-1.5">
             <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
-              <Monitor className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
-              <span>اپلیکیشن دسکتاپ (Windows / macOS / Linux)</span>
+              <Smartphone className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
+              <span>
+                {isIOS
+                  ? 'نصب روی آیفون و آیپد (Safari iOS)'
+                  : isAndroid
+                    ? 'نصب مثل اپلیکیشن واقعی روی اندروید (بدون آیکون کروم)'
+                    : 'نصب روی گوشی موبایل (Android / iOS)'}
+              </span>
             </div>
-            <p className="text-xs leading-6 text-slate-600 dark:text-slate-300">
-              در مرورگر Chrome یا Edge، روی آیکون <strong>نصب (Install)</strong> در نوار آدرس کلیک کنید یا از منوی مرورگر گزینه <strong>Save and share ← Install page as app</strong> را انتخاب نمایید تا آیکون مستقل هلو Apex روی دسکتاپ کارکنان ایجاد شود.
-            </p>
+            {isIOS ? (
+              <p className="text-xs leading-6 text-slate-600 dark:text-slate-300">
+                در مرورگر <strong>Safari</strong> دکمه <strong>Share</strong> را لمس کرده و گزینه <strong>Add to Home Screen</strong> را بزنید تا Billion.co با آیکون مستقل و تمام‌صفحه نصب شود.
+              </p>
+            ) : (
+              <div className="space-y-1.5 text-xs leading-6 text-slate-600 dark:text-slate-300">
+                <p>
+                  ۱) لینک برنامه را مستقیماً در مرورگر <strong>Chrome</strong> باز کنید (نه داخل مرورگر داخلی تلگرام یا واتساپ).
+                </p>
+                <p>
+                  ۲) از منوی سه‌نقطه کروم گزینه <strong>نصب برنامه (Install app)</strong> را بزنید — نه «ایجاد میانبر / Create shortcut».
+                </p>
+                <p>
+                  ۳) اگر کروم به‌جای «نصب برنامه» فقط میانبر با آیکون کوچک کروم ساخت، سرویس WebAPK گوگل روی اینترنت فعلی در دسترس نبوده است؛ هنگام نصب فقط برای چند ثانیه فیلترشکن را روشن کنید و پس از نصب دوباره خاموش نمایید تا اپلیکیشن کاملاً مستقل و بدون نشان مرورگر نصب شود.
+                </p>
+              </div>
+            )}
           </div>
 
           <div className="p-3.5 rounded-2xl bg-white/55 dark:bg-white/[0.06] border border-white/60 dark:border-white/[0.10] space-y-1.5">
             <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
-              <Smartphone className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
-              <span>{isIOS ? 'نصب روی آیفون و آیپد (Safari iOS)' : 'نصب روی گوشی موبایل (Android / iOS)'}</span>
+              <Monitor className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
+              <span>اپلیکیشن دسکتاپ (Windows / macOS / Linux)</span>
             </div>
             <p className="text-xs leading-6 text-slate-600 dark:text-slate-300">
-              در آیفون (Safari) دکمه <strong>Share</strong> را لمس کرده و <strong>Add to Home Screen</strong> را انتخاب کنید. در اندروید (Chrome) از منوی سه‌نقطه گزینه <strong>Install App</strong> را بزنید تا سامانه به‌صورت تمام‌صفحه و با پشتیبانی آفلاین اجرا شود.
+              در مرورگر Chrome یا Edge، روی آیکون <strong>نصب (Install)</strong> در نوار آدرس کلیک کنید یا از منوی مرورگر گزینه <strong>Save and share ← Install page as app</strong> را انتخاب نمایید تا آیکون مستقل Billion.co روی دسکتاپ ایجاد شود.
             </p>
           </div>
         </div>
       </Modal>
     </>
+  );
+};
+
+export const PwaInstallPromptBanner: React.FC = () => {
+  const { isInstallable, isInstalled, install } = usePWAInstall();
+  const [dismissed, setDismissed] = useState(() => {
+    try {
+      return sessionStorage.getItem('billion:pwa-install-banner-dismissed') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [installing, setInstalling] = useState(false);
+
+  if (!isInstallable || isInstalled || dismissed) return null;
+
+  const handleDismiss = () => {
+    setDismissed(true);
+    try {
+      sessionStorage.setItem('billion:pwa-install-banner-dismissed', '1');
+    } catch {
+      // Ignore storage failures in restricted contexts.
+    }
+  };
+
+  const handleInstall = async () => {
+    if (installing) return;
+    setInstalling(true);
+    try {
+      await install();
+    } finally {
+      setInstalling(false);
+    }
+  };
+
+  return (
+    <div
+      className={`fixed bottom-24 lg:bottom-4 right-3 left-3 sm:right-auto sm:left-4 sm:max-w-md ${Z_LAYER.statusBanner} no-print`}
+    >
+      <Glass
+        variant="regular"
+        tint="var(--lg-fill)"
+        style={{ borderRadius: 20 }}
+        className="px-4 py-3 flex items-center gap-3 text-xs font-semibold text-slate-900 dark:text-white shadow-2xl"
+      >
+        <img
+          src="./pwa-192x192.png"
+          alt="Billion.co"
+          className="w-9 h-9 rounded-xl shrink-0 shadow-sm"
+        />
+        <div className="min-w-0 flex-1 leading-relaxed">
+          <div className="font-bold text-slate-900 dark:text-white">نصب اپلیکیشن مستقل Billion.co</div>
+          <div className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
+            اجرای تمام‌صفحه، آفلاین و بدون آیکون مرورگر
+          </div>
+        </div>
+        <GlisseButton
+          type="button"
+          size="sm"
+          variant="filled"
+          loading={installing}
+          icon={<Download />}
+          onClick={() => void handleInstall()}
+          disabled={installing}
+        >
+          نصب
+        </GlisseButton>
+        <GlisseButton
+          type="button"
+          size="sm"
+          variant="glass"
+          onClick={handleDismiss}
+          aria-label="بستن پیشنهاد نصب"
+          icon={<X />}
+        />
+      </Glass>
+    </div>
   );
 };
 
@@ -182,9 +279,6 @@ export const PwaUpdateBanner: React.FC<{
         setApplying(false);
         return;
       }
-      // updateSW(true) requests SKIP_WAITING and the PWA runtime reloads
-      // as soon as the waiting worker becomes activated. Keep this banner
-      // visible as a progress state until that reload replaces the page.
       return;
     } catch (error) {
       try { sessionStorage.removeItem('billion:pwa-update-pending'); } catch { /* ignore */ }

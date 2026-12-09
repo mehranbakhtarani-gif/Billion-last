@@ -13,6 +13,7 @@ import {
   Printer,
   Table2,
   Trash2,
+  Users,
   X,
 } from 'lucide-react';
 import { useAccounting } from '../context/AccountingContext';
@@ -60,6 +61,8 @@ import {
 import { BrokerCommissionSettlementPanel } from './BrokerCommissionSettlementPanel';
 import { TableFocusWrapper } from './TableFocusWrapper';
 import { SplitCompareWorkspaceModal } from './SplitCompareWorkspaceModal';
+import { PartyLedgerDrawer } from './PartyLedgerDrawer';
+import { EmptyState } from './ui/EmptyState';
 
 const PARTY_LABELS: Record<PartyType, string> = {
   customer: 'مشتری (خریدار)',
@@ -134,8 +137,9 @@ export const PartiesView: React.FC<{ initialIntent?: string; clearIntent?: () =>
   const [showForm, setShowForm] = useState(false);
   const [editingParty, setEditingParty] = useState<Party | null>(null);
 
-  // Statement Modal
+  // Statement Modal & Slide-over Quick Preview Drawer
   const [statementParty, setStatementParty] = useState<Party | null>(null);
+  const [quickDrawerParty, setQuickDrawerParty] = useState<Party | null>(null);
   const [consolidatedPartyId, setConsolidatedPartyId] = useState<string | null>(null);
   const [includeCheques, setIncludeCheques] = useState(false);
 
@@ -741,9 +745,14 @@ export const PartiesView: React.FC<{ initialIntent?: string; clearIntent?: () =>
                             {PARTY_LABELS[p.partyType]}
                           </span>
                         </div>
-                        <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate mt-0.5">
+                        <button
+                          type="button"
+                          onClick={() => setQuickDrawerParty(p)}
+                          title="پیش‌نمایش سریع گردش، قیمت‌ها و چک‌های طرف‌حساب"
+                          className="text-right text-sm font-bold text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors truncate mt-0.5 block max-w-full cursor-pointer"
+                        >
                           {p.name}
-                        </h3>
+                        </button>
                       </div>
                       <InlineSparkline
                         values={partySparklines.get(p.id) || []}
@@ -899,8 +908,21 @@ export const PartiesView: React.FC<{ initialIntent?: string; clearIntent?: () =>
               );
             })}
             {filtered.length === 0 && (
-              <div className="col-span-full py-10 text-center text-xs text-slate-500">
-                طرف‌حسابی مطابق جستجو یا فیلتر انتخابی یافت نشد.
+              <div className="col-span-full">
+                <EmptyState
+                  icon={Users}
+                  title="طرف‌حسابی مطابق جستجو یا فیلتر انتخابی یافت نشد"
+                  description="می‌توانید فیلترهای فعال را پاک کنید یا یک طرف‌حساب جدید (مشتری، تأمین‌کننده یا بازاریاب) ثبت نمایید."
+                  hasActiveFilters={Boolean(search.trim() || filter !== 'all' || agingBucket !== 'all')}
+                  onResetFilters={() => {
+                    setSearch('');
+                    setFilter('all');
+                    setAgingBucket('all');
+                  }}
+                  primaryActionLabel="افزودن طرف‌حساب جدید"
+                  onPrimaryAction={openCreate}
+                  compact
+                />
               </div>
             )}
           </div>
@@ -958,7 +980,14 @@ export const PartiesView: React.FC<{ initialIntent?: string; clearIntent?: () =>
                     <td className="py-3 px-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="font-semibold text-slate-900 dark:text-white">{p.name}</span>
+                          <button
+                            type="button"
+                            onClick={() => setQuickDrawerParty(p)}
+                            title="پیش‌نمایش سریع گردش، تاریخچه قیمت و چک‌ها در پنل کناری"
+                            className="font-semibold text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 hover:underline transition-colors text-right cursor-pointer"
+                          >
+                            {p.name}
+                          </button>
                           {abcInfo && (
                             <span
                               className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
@@ -1148,8 +1177,21 @@ export const PartiesView: React.FC<{ initialIntent?: string; clearIntent?: () =>
               )}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="py-8 text-center text-slate-500">
-                    طرف‌حسابی مطابق جستجو یا فیلتر انتخابی یافت نشد.
+                  <td colSpan={8} className="p-0">
+                    <EmptyState
+                      icon={Users}
+                      title="طرف‌حسابی مطابق جستجو یا فیلتر انتخابی یافت نشد"
+                      description="می‌توانید فیلترهای فعال را پاک کنید یا یک طرف‌حساب جدید تعریف نمایید."
+                      hasActiveFilters={Boolean(search.trim() || filter !== 'all' || agingBucket !== 'all')}
+                      onResetFilters={() => {
+                        setSearch('');
+                        setFilter('all');
+                        setAgingBucket('all');
+                      }}
+                      primaryActionLabel="افزودن طرف‌حساب جدید"
+                      onPrimaryAction={openCreate}
+                      compact
+                    />
                   </td>
                 </tr>
               )}
@@ -1395,6 +1437,12 @@ export const PartiesView: React.FC<{ initialIntent?: string; clearIntent?: () =>
         open={showSplitCompare}
         onClose={() => setShowSplitCompare(false)}
         initialMode="parties"
+      />
+
+      {/* Slide-over Quick Preview Drawer for Party Ledger, Price History & Cheques */}
+      <PartyLedgerDrawer
+        party={quickDrawerParty}
+        onClose={() => setQuickDrawerParty(null)}
       />
     </div>
   );

@@ -63,7 +63,7 @@ import { DashboardView } from './components/DashboardView';
 import { MeshInitialSetupModal } from './components/MeshInitialSetupModal';
 import { HeaderMeshStatusWidget } from './components/HeaderMeshStatusWidget';
 import { SyncConflictResolutionModal } from './components/SyncConflictResolutionModal';
-import { OfflineIndicator, PwaUpdateBanner } from './components/PWAInstallButton';
+import { OfflineIndicator, PwaInstallPromptBanner, PwaUpdateBanner } from './components/PWAInstallButton';
 import { TableDensityToggle } from './components/TableDensityToggle';
 import { WorkspaceTabsBar } from './components/WorkspaceTabsBar';
 import {
@@ -1752,7 +1752,7 @@ export default function App() {
                 }
                 aria-label="مخفی‌سازی سریع مبالغ مالی"
                 aria-pressed={privacyBlur}
-                className={`hidden md:inline-flex h-9 w-9 items-center justify-center rounded-xl transition-colors cursor-pointer shrink-0 ${
+                className={`inline-flex h-9 w-9 items-center justify-center rounded-xl transition-colors cursor-pointer shrink-0 ${
                   privacyBlur
                     ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/50'
                     : 'text-slate-600 dark:text-slate-300 hover:bg-white/55 dark:hover:bg-white/[0.08]'
@@ -2895,6 +2895,7 @@ export default function App() {
         onDismiss={() => localMesh.dismissPendingMeshConflict()}
       />
       <OfflineIndicator onOpenHealth={() => setShowHealthDrawer(true)} />
+      <PwaInstallPromptBanner />
       <PwaUpdateBanner
         onCreatePreUpdateBackup={async () => {
           const [{ computeSnapshotSha256Hex }, { OP_DB_VERSION, savePreUpdateSafetyBackup }] = await Promise.all([

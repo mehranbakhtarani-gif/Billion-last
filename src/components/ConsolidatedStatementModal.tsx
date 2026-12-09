@@ -2,6 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  MODAL_BACKDROP_TRANSITION,
+  MODAL_DIALOG_ANIMATE,
+  MODAL_DIALOG_EXIT,
+  MODAL_DIALOG_INITIAL,
+  MODAL_SPRING_TRANSITION,
+} from '../lib/modalMotion';
+import {
   Check,
   CheckSquare,
   Copy,
@@ -301,14 +308,15 @@ export const ConsolidatedStatementModal: React.FC<ConsolidatedStatementModalProp
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={MODAL_BACKDROP_TRANSITION}
             className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/55 backdrop-blur-[2px] p-4 no-print"
             onClick={onClose}
           >
             <motion.div
-              initial={{ opacity: 0, y: 12, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 12, scale: 0.98 }}
-              transition={{ duration: 0.16 }}
+              initial={MODAL_DIALOG_INITIAL}
+              animate={MODAL_DIALOG_ANIMATE}
+              exit={MODAL_DIALOG_EXIT}
+              transition={MODAL_SPRING_TRANSITION}
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-3xl max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden"
             >

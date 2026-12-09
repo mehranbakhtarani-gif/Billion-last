@@ -52,6 +52,7 @@ import { TableDensityToggle } from './TableDensityToggle';
 import { TableColumnCustomizer, TableColumnDef, useTableColumnVisibility } from './TableColumnCustomizer';
 import { LiveTableTotalsBar } from './LiveTableTotalsBar';
 import { MoneyInput } from './ui/MoneyInput';
+import { EmptyState } from './ui/EmptyState';
 import { buildSixMonthSeries, InlineSparkline } from './InlineSparkline';
 import { PriceListBuilderModal } from './PriceListBuilderModal';
 import { SmartReorderDashboard } from './SmartReorderDashboard';
@@ -1731,8 +1732,20 @@ export const InventoryView: React.FC<{ initialIntent?: string; clearIntent?: () 
                 );
               })}
               {filtered.length === 0 && (
-                <div className="col-span-full py-10 text-center text-xs text-slate-500">
-                  نخ یا کالایی مطابق جستجوی شما یافت نشد.
+                <div className="col-span-full">
+                  <EmptyState
+                    icon={Layers}
+                    title="نخ یا کالایی مطابق جستجوی شما یافت نشد"
+                    description="فیلتر انبار یا عبارت جستجو را پاک کنید یا یک کالای جدید به انبار اضافه نمایید."
+                    hasActiveFilters={Boolean(search.trim() || warehouseFilter !== 'all')}
+                    onResetFilters={() => {
+                      setSearch('');
+                      setWarehouseFilter('all');
+                    }}
+                    primaryActionLabel="افزودن کالای جدید"
+                    onPrimaryAction={openCreate}
+                    compact
+                  />
                 </div>
               )}
             </div>
@@ -2036,8 +2049,20 @@ export const InventoryView: React.FC<{ initialIntent?: string; clearIntent?: () 
                 )}
                 {filtered.length === 0 && (
                   <tr>
-                    <td colSpan={invCols.visibleCount} className="py-8 text-center text-slate-500">
-                      نخ یا کالایی مطابق جستجوی شما یافت نشد.
+                    <td colSpan={invCols.visibleCount} className="p-0">
+                      <EmptyState
+                        icon={Layers}
+                        title="نخ یا کالایی مطابق جستجوی شما یافت نشد"
+                        description="فیلتر انبار یا جستجو را پاک کنید یا کالای جدید ثبت نمایید."
+                        hasActiveFilters={Boolean(search.trim() || warehouseFilter !== 'all')}
+                        onResetFilters={() => {
+                          setSearch('');
+                          setWarehouseFilter('all');
+                        }}
+                        primaryActionLabel="افزودن کالای جدید"
+                        onPrimaryAction={openCreate}
+                        compact
+                      />
                     </td>
                   </tr>
                 )}

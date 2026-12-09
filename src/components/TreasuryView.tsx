@@ -64,6 +64,7 @@ import {
   SavedReconciliationDecision,
 } from '../lib/bankReconciliationEngine';
 import { MoneyInput } from './ui/MoneyInput';
+import { EmptyState } from './ui/EmptyState';
 import { isValidJalaliDate } from '../lib/jalaliCalendar';
 import { ChequeCashflowCalendar } from './ChequeCashflowCalendar';
 import { PartyLedgerDrawer } from './PartyLedgerDrawer';
@@ -1475,8 +1476,30 @@ export const TreasuryView: React.FC<TreasuryViewProps> = ({ initialIntent, clear
                   );
                 })}
                 {filteredCheques.length === 0 && (
-                  <div className="col-span-full py-10 text-center text-xs text-slate-500">
-                    چکی مطابق جستجو یا فیلتر انتخاب‌شده یافت نشد.
+                  <div className="col-span-full">
+                    <EmptyState
+                      icon={Landmark}
+                      title="چکی مطابق جستجو یا فیلتر انتخاب‌شده یافت نشد"
+                      description="می‌توانید فیلترهای وضعیت و سررسید چک‌ها را پاک کنید تا همه چک‌های صیادی نمایش داده شوند."
+                      hasActiveFilters={Boolean(
+                        chequeSearch.trim() ||
+                          dirFilter !== 'all' ||
+                          statusFilter !== 'all' ||
+                          maturityBucket !== 'all' ||
+                          onlyNeedsActionCheques ||
+                          minChequeAmount > 0
+                      )}
+                      onResetFilters={() => {
+                        setChequeSearch('');
+                        setDirFilter('all');
+                        setStatusFilter('all');
+                        setMaturityBucket('all');
+                        setOnlyNeedsActionCheques(false);
+                        setMinChequeAmount(0);
+                        setActiveChequeViewId('ch-all');
+                      }}
+                      compact
+                    />
                   </div>
                 )}
               </div>
@@ -1806,8 +1829,30 @@ export const TreasuryView: React.FC<TreasuryViewProps> = ({ initialIntent, clear
                           exit={TABLE_ROW_EXIT}
                           transition={ROW_LAYOUT_TRANSITION}
                         >
-                          <td colSpan={9} className="py-8 text-center text-slate-500">
-                            چکی مطابق جستجو یا فیلتر انتخاب‌شده یافت نشد.
+                          <td colSpan={9} className="p-0">
+                            <EmptyState
+                              icon={Landmark}
+                              title="چکی مطابق جستجو یا فیلتر انتخاب‌شده یافت نشد"
+                              description="فیلترهای فعال چک‌ها را پاک کنید تا تمامی چک‌های دریافتی و پرداختی نمایش داده شوند."
+                              hasActiveFilters={Boolean(
+                                chequeSearch.trim() ||
+                                  dirFilter !== 'all' ||
+                                  statusFilter !== 'all' ||
+                                  maturityBucket !== 'all' ||
+                                  onlyNeedsActionCheques ||
+                                  minChequeAmount > 0
+                              )}
+                              onResetFilters={() => {
+                                setChequeSearch('');
+                                setDirFilter('all');
+                                setStatusFilter('all');
+                                setMaturityBucket('all');
+                                setOnlyNeedsActionCheques(false);
+                                setMinChequeAmount(0);
+                                setActiveChequeViewId('ch-all');
+                              }}
+                              compact
+                            />
                           </td>
                         </motion.tr>
                       )}

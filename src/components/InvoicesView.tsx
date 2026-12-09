@@ -111,6 +111,7 @@ import { VoiceInputButton } from './VoiceInputButton';
 import { MoadianQrCode } from './MoadianQrCode';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion';
 import { MoneyInput } from './ui/MoneyInput';
+import { EmptyState } from './ui/EmptyState';
 import { MessengerShareActions } from './MessengerShareActions';
 import { ResourcePressureBanner } from './ResourcePressureBanner';
 import { InvoiceInspectorDrawer } from './InvoiceInspectorDrawer';
@@ -4245,18 +4246,17 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
                           transition={ROW_LAYOUT_TRANSITION}
                           className="transform-gpu will-change-transform"
                         >
-                          <td colSpan={invCols.visibleCount + 1} className="py-10 text-center text-slate-500 space-y-2">
-                            <div>هیچ فاکتوری مطابق فیلترهای انتخابی یافت نشد.</div>
-                            {(tableQuickFilter || search || onlyNeedsAction || onlyCreditOpen || onlyFx) && (
-                              <button
-                                type="button"
-                                onClick={resetAllTableFilters}
-                                className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
-                              >
-                                <X className="w-3.5 h-3.5" />
-                                <span>پاک کردن همه فیلترها</span>
-                              </button>
-                            )}
+                          <td colSpan={invCols.visibleCount + 1} className="p-0">
+                            <EmptyState
+                              icon={FileSpreadsheet}
+                              title="هیچ فاکتوری مطابق فیلترهای انتخابی یافت نشد"
+                              description="فیلترهای جستجو یا وضعیت را پاک کنید یا یک فاکتور فروش جدید صادر نمایید."
+                              hasActiveFilters={Boolean(tableQuickFilter || search || onlyNeedsAction || onlyCreditOpen || onlyFx)}
+                              onResetFilters={resetAllTableFilters}
+                              primaryActionLabel="صدور فاکتور فروش جدید"
+                              onPrimaryAction={() => openComposerWithType('sale')}
+                              compact
+                            />
                           </td>
                         </motion.tr>
                       ) : (
@@ -4682,19 +4682,16 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
         {invoiceListViewMode === 'cards' && (
           <div className="apex-autohide-scroll max-h-[640px] overflow-y-auto p-3 sm:p-4">
             {filteredInvoices.length === 0 ? (
-              <div className="py-10 text-center text-xs text-slate-500 space-y-2">
-                <div>هیچ فاکتوری مطابق فیلترهای انتخابی یافت نشد.</div>
-                {(tableQuickFilter || search || onlyNeedsAction || onlyCreditOpen || onlyFx) && (
-                  <button
-                    type="button"
-                    onClick={resetAllTableFilters}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                    <span>پاک کردن همه فیلترها</span>
-                  </button>
-                )}
-              </div>
+              <EmptyState
+                icon={FileSpreadsheet}
+                title="هیچ فاکتوری مطابق فیلترهای انتخابی یافت نشد"
+                description="فیلترهای جستجو یا وضعیت را پاک کنید یا یک فاکتور فروش جدید صادر نمایید."
+                hasActiveFilters={Boolean(tableQuickFilter || search || onlyNeedsAction || onlyCreditOpen || onlyFx)}
+                onResetFilters={resetAllTableFilters}
+                primaryActionLabel="صدور فاکتور فروش جدید"
+                onPrimaryAction={() => openComposerWithType('sale')}
+                compact
+              />
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                 {filteredInvoices.map((inv) => {

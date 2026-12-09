@@ -4,6 +4,8 @@ import {
   ArrowLeftRight,
   BookOpen,
   Command,
+  Eye,
+  EyeOff,
   FilePlus2,
   HardDrive,
   Moon,
@@ -16,8 +18,16 @@ import {
   X,
 } from 'lucide-react';
 import { useAccounting } from '../context/AccountingContext';
+import { usePrivacyBlurMode } from './AppearanceStudioPopover';
 import { useTableDensity } from '../lib/accountingUx';
 import { toPersianDigits } from '../lib/format';
+import {
+  MODAL_BACKDROP_TRANSITION,
+  MODAL_DIALOG_ANIMATE,
+  MODAL_SPRING_TRANSITION,
+  MODAL_TOP_EXIT,
+  MODAL_TOP_INITIAL,
+} from '../lib/modalMotion';
 import { Z_LAYER } from '../lib/zIndex';
 import { ActiveModule } from '../types/accounting';
 
@@ -53,6 +63,7 @@ export const AccountingActionPalette: React.FC<AccountingActionPaletteProps> = (
 }) => {
   const { accounts, profile, setCurrencyUnit, triggerLocalBackupNow, showToast } = useAccounting();
   const [density, setDensity] = useTableDensity();
+  const { privacyBlur, togglePrivacyBlur } = usePrivacyBlurMode();
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -185,6 +196,25 @@ export const AccountingActionPalette: React.FC<AccountingActionPaletteProps> = (
         icon: themeMode === 'paper' ? BookOpen : darkMode ? Sun : Moon,
         execute: () => onToggleDarkMode(),
       },
+      {
+        id: 'pref-privacy-blur',
+        group: 'تنظیمات و نمایش',
+        title: privacyBlur
+          ? 'نمایش مجدد مبالغ مالی (غیرفعال کردن حریم خصوصی)'
+          : 'مخفی‌سازی و تار کردن فوری مبالغ مالی (حالت حریم خصوصی)',
+        subtitle: privacyBlur ? 'وضعیت فعلی: مبالغ تار هستند' : 'وضعیت فعلی: مبالغ قابل مشاهده هستند',
+        shortcut: 'Alt+H',
+        keywords: 'حریم خصوصی تار کردن مخفی مبالغ privacy blur hide eye',
+        icon: privacyBlur ? Eye : EyeOff,
+        execute: () => {
+          const enabled = togglePrivacyBlur();
+          showToast(
+            enabled
+              ? 'حالت حریم خصوصی فعال شد — تمامی مبالغ مالی تار شدند.'
+              : 'حالت حریم خصوصی غیرفعال شد — مبالغ نمایش داده می‌شوند.'
+          );
+        },
+      },
     ];
 
     const ledgerCommands: PaletteCommand[] = accounts
@@ -205,6 +235,8 @@ export const AccountingActionPalette: React.FC<AccountingActionPaletteProps> = (
     accounts,
     profile.currencyUnit,
     density,
+    privacyBlur,
+    togglePrivacyBlur,
     darkMode,
     themeMode,
     onNavigate,
@@ -268,14 +300,15 @@ export const AccountingActionPalette: React.FC<AccountingActionPaletteProps> = (
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          transition={MODAL_BACKDROP_TRANSITION}
           className={`fixed inset-0 ${Z_LAYER.modalOverlay} flex items-start justify-center pt-[10vh] bg-slate-950/55 backdrop-blur-[2px] p-4 no-print`}
           onClick={onClose}
         >
           <motion.div
-            initial={{ opacity: 0, y: -10, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.98 }}
-            transition={{ duration: 0.14 }}
+            initial={MODAL_TOP_INITIAL}
+            animate={MODAL_DIALOG_ANIMATE}
+            exit={MODAL_TOP_EXIT}
+            transition={MODAL_SPRING_TRANSITION}
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-xl glisse-panel rounded-3xl overflow-hidden"
           >

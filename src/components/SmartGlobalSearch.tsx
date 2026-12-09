@@ -6,10 +6,14 @@ import {
   Coins,
   Command,
   Compass,
+  Eye,
+  EyeOff,
+  FilePlus2,
   FileText,
   Landmark,
   Mic,
   Package,
+  Rows3,
   Search,
   Square,
   Users,
@@ -18,6 +22,8 @@ import {
 } from 'lucide-react';
 import type { ActiveModule } from '../types/accounting';
 import { useAccounting } from '../context/AccountingContext';
+import { usePrivacyBlurMode } from './AppearanceStudioPopover';
+import { useTableDensity } from '../lib/accountingUx';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { usePersianSpeechRecognition } from '../hooks/usePersianSpeechRecognition';
 import { HighlightedText } from './FuzzyTableSearch';
@@ -124,6 +130,9 @@ export const SmartGlobalSearchModal: React.FC<{
   onNavigate: (mod: ActiveModule, intent?: string, subKey?: string) => void;
 }> = ({ open, onClose, onNavigate }) => {
   const dataset = useSmartSearchDataset();
+  const { showToast } = useAccounting();
+  const { privacyBlur, togglePrivacyBlur } = usePrivacyBlurMode();
+  const [tableDensity, setTableDensity] = useTableDensity();
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebouncedValue(query, 70);
   const [category, setCategory] = useState<SmartSearchCategory>('all');
@@ -340,21 +349,84 @@ export const SmartGlobalSearchModal: React.FC<{
             {/* Results List */}
             <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain divide-y divide-slate-100 dark:divide-slate-800/80">
               {!debouncedQuery.trim() && (
-                <div className="px-4 py-2 text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-slate-50/50 dark:bg-slate-900/40 flex items-center justify-between">
-                  <span>
-                    {category === 'menu'
-                      ? `همه ${toPersianDigits(totalMenuCount)} گزینه منوی درختی هلو`
-                      : 'دسترسی سریع به منوهای درختی هلو (برای مشاهده همه، عبارت دلخواه را تایپ کنید)'}
-                  </span>
-                  {category !== 'menu' && (
+                <div className="px-4 py-2.5 bg-slate-50/70 dark:bg-slate-900/50 space-y-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => setCategory('menu')}
-                      className="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold cursor-pointer"
+                      onClick={() => {
+                        onNavigate('invoices', 'new-sale');
+                        onClose();
+                      }}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors cursor-pointer whitespace-nowrap"
                     >
-                      نمایش همه {toPersianDigits(totalMenuCount)} منو
+                      <FilePlus2 className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                      <span>فاکتور فروش جدید</span>
+                      <span className="font-code text-[10px] text-slate-400">F2</span>
                     </button>
-                  )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onNavigate('vouchers', 'new-voucher');
+                        onClose();
+                      }}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <BookOpen className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                      <span>سند حسابداری جدید</span>
+                      <span className="font-code text-[10px] text-slate-400">F3</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const enabled = togglePrivacyBlur();
+                        showToast(enabled ? 'مبالغ مالی تار شدند (حریم خصوصی).' : 'نمایش مبالغ مالی فعال شد.');
+                        onClose();
+                      }}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+                        privacyBlur
+                          ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300'
+                          : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-amber-400'
+                      }`}
+                    >
+                      {privacyBlur ? (
+                        <Eye className="w-3.5 h-3.5" />
+                      ) : (
+                        <EyeOff className="w-3.5 h-3.5 text-slate-500" />
+                      )}
+                      <span>{privacyBlur ? 'نمایش مبالغ' : 'تار کردن مبالغ'}</span>
+                      <span className="font-code text-[10px] text-slate-400">Alt+H</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = tableDensity === 'compact' ? 'comfortable' : 'compact';
+                        setTableDensity(next);
+                        showToast(next === 'compact' ? 'نمای جداول فشرده شد.' : 'نمای جداول استاندارد شد.');
+                        onClose();
+                      }}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <Rows3 className="w-3.5 h-3.5 text-slate-500" />
+                      <span>{tableDensity === 'compact' ? 'نمای استاندارد جداول' : 'نمای فشرده جداول'}</span>
+                      <span className="font-code text-[10px] text-slate-400">Alt+D</span>
+                    </button>
+                  </div>
+                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center justify-between">
+                    <span>
+                      {category === 'menu'
+                        ? `همه ${toPersianDigits(totalMenuCount)} گزینه منوی درختی هلو`
+                        : 'دسترسی سریع به منوها و داده‌ها (برای جستجوی سراسری تایپ کنید)'}
+                    </span>
+                    {category !== 'menu' && (
+                      <button
+                        type="button"
+                        onClick={() => setCategory('menu')}
+                        className="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold cursor-pointer"
+                      >
+                        نمایش همه {toPersianDigits(totalMenuCount)} منو
+                      </button>
+                    )}
+                  </div>
                 </div>
               )}
 

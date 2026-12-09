@@ -2,6 +2,14 @@ import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { LogOut, X } from 'lucide-react';
 
+import {
+  MODAL_BACKDROP_TRANSITION,
+  MODAL_DIALOG_ANIMATE,
+  MODAL_DIALOG_EXIT,
+  MODAL_DIALOG_INITIAL,
+  MODAL_SPRING_TRANSITION,
+} from '../../lib/modalMotion';
+
 interface ExitConfirmationModalProps {
   open: boolean;
   onConfirm: () => void;
@@ -13,28 +21,28 @@ export const ExitConfirmationModal: React.FC<ExitConfirmationModalProps> = ({
   onConfirm,
   onCancel,
 }) => {
-  if (!open) return null;
-
   return (
     <AnimatePresence>
-      <motion.div
-        key="exit-confirm-backdrop"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm no-print"
-        onClick={onCancel}
-      >
+      {open && (
         <motion.div
-          key="exit-confirm-dialog"
-          initial={{ opacity: 0, scale: 0.92, y: 16 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.92, y: 16 }}
-          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-          onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col"
-          dir="rtl"
+          key="exit-confirm-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={MODAL_BACKDROP_TRANSITION}
+          className="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm no-print"
+          onClick={onCancel}
         >
+          <motion.div
+            key="exit-confirm-dialog"
+            initial={MODAL_DIALOG_INITIAL}
+            animate={MODAL_DIALOG_ANIMATE}
+            exit={MODAL_DIALOG_EXIT}
+            transition={MODAL_SPRING_TRANSITION}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col"
+            dir="rtl"
+          >
           {/* Header */}
           <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-amber-50/50 dark:bg-amber-950/30">
             <div className="flex items-center gap-2.5">
@@ -78,8 +86,9 @@ export const ExitConfirmationModal: React.FC<ExitConfirmationModalProps> = ({
               بله، خروج از برنامه
             </button>
           </div>
+          </motion.div>
         </motion.div>
-      </motion.div>
+      )}
     </AnimatePresence>
   );
 };

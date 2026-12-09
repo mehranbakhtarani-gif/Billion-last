@@ -22,9 +22,15 @@
     /* Semantic Financial Module Accents */
     --apex-primary: #3b66f5;      /* Electric Cobalt — Primary Navigation, Active States & Charts */
     --apex-treasury: #6087ff;     /* Cobalt Soft — Secondary & Expenses */
-    --apex-income: #10b981;       /* Vivid Emerald — Positive Trends, In-Stock & Revenue */
-    --apex-alert: #f43f5e;        /* Coral Rose — Critical & Out of Stock */
-    --apex-warning: #f59e0b;      /* Warm Amber — Low Stock & Due Alerts */
+    --apex-income: #059669;       /* Restrained Emerald — Positive Trends, In-Stock & Revenue */
+    --apex-income-soft: rgba(16, 185, 129, 0.09);
+    --apex-income-border: rgba(16, 185, 129, 0.24);
+    --apex-alert: #e11d48;        /* Restrained Coral Rose — Critical & Out of Stock */
+    --apex-alert-soft: rgba(244, 63, 94, 0.09);
+    --apex-alert-border: rgba(244, 63, 94, 0.24);
+    --apex-warning: #d97706;      /* Warm Amber — Low Stock & Due Alerts */
+    --apex-warning-soft: rgba(245, 158, 11, 0.1);
+    --apex-warning-border: rgba(245, 158, 11, 0.26);
     --apex-analytics: #3b66f5;    /* Electric Cobalt — Reports & Intelligence */
   }
 
@@ -36,6 +42,15 @@
     --apex-ink: #f8fafc;
     --apex-ink-muted: #94a3b8;
     --apex-primary: #4f75ff;
+    --apex-income: #34d399;
+    --apex-income-soft: rgba(16, 185, 129, 0.14);
+    --apex-income-border: rgba(52, 211, 153, 0.24);
+    --apex-alert: #fb7185;
+    --apex-alert-soft: rgba(244, 63, 94, 0.14);
+    --apex-alert-border: rgba(251, 113, 133, 0.24);
+    --apex-warning: #fbbf24;
+    --apex-warning-soft: rgba(245, 158, 11, 0.14);
+    --apex-warning-border: rgba(251, 191, 36, 0.26);
   }
 
   /* Warm Accounting Paper Theme (کاغذ حسابداری کم‌فشار برای کار طولانی) */
@@ -47,6 +62,15 @@
     --apex-ink: #241e16;
     --apex-ink-muted: #6c6151;
     --apex-primary: #0f766e;
+    --apex-income: #047857;
+    --apex-income-soft: rgba(4, 120, 87, 0.08);
+    --apex-income-border: rgba(4, 120, 87, 0.22);
+    --apex-alert: #be123c;
+    --apex-alert-soft: rgba(190, 18, 60, 0.08);
+    --apex-alert-border: rgba(190, 18, 60, 0.22);
+    --apex-warning: #b45309;
+    --apex-warning-soft: rgba(180, 83, 9, 0.09);
+    --apex-warning-border: rgba(180, 83, 9, 0.24);
   }
 
   .theme-paper body {
@@ -161,8 +185,12 @@
   }
 }
 
-.tabular-nums {
+.tabular-nums,
+table td,
+table th,
+[data-sensitive-money="true"] {
   font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" on, "lnum" on;
 }
 
 .font-code {
@@ -182,6 +210,24 @@
 
 .apex-kpi-negative {
   color: var(--apex-alert);
+}
+
+.apex-semantic-income {
+  color: var(--apex-income);
+  background-color: var(--apex-income-soft);
+  border-color: var(--apex-income-border);
+}
+
+.apex-semantic-expense {
+  color: var(--apex-alert);
+  background-color: var(--apex-alert-soft);
+  border-color: var(--apex-alert-border);
+}
+
+.apex-semantic-warning {
+  color: var(--apex-warning);
+  background-color: var(--apex-warning-soft);
+  border-color: var(--apex-warning-border);
 }
 
 @keyframes apex-tx-flash {
@@ -1191,11 +1237,12 @@ html[data-reduce-motion="on"] .apex-shimmer::after {
   html[data-privacy-blur="on"] [data-sensitive-money="true"] {
     filter: blur(6.5px);
     user-select: none;
-    transition: filter 160ms ease;
+    transition: filter 160ms var(--ease-smooth);
   }
 
-  html[data-privacy-blur="on"] .recharts-tooltip-wrapper {
-    filter: blur(6px);
+  html[data-privacy-blur="on"] .recharts-tooltip-wrapper,
+  html[data-privacy-blur="on"] .recharts-cartesian-axis-tick-value {
+    filter: blur(5.5px);
   }
 
   /* =========================================================================
@@ -2604,6 +2651,43 @@ html .lg-scroll > .lg-scroll-edge {
   display: none !important;
   pointer-events: none !important;
 }
+
+/* Unified spring-physics entrance animation for all Glisse <Modal> and <Dialog> cards */
+@keyframes apexGlisseDialogSpringIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.92);
+  }
+  58% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.012);
+  }
+  82% {
+    transform: translate3d(0, 0.5px, 0) scale(0.997);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+dialog.lg-dialog[open]:not([data-ahead]) > .lg-dialog-card,
+dialog.lg-modal[open]:not([data-ahead]) > .lg-modal-card {
+  animation: apexGlisseDialogSpringIn 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.lg-dialog[open] > .lg-dialog-card,
+  dialog.lg-modal[open] > .lg-modal-card {
+    animation: none !important;
+  }
+}
+
+html[data-reduce-motion="on"] dialog.lg-dialog[open] > .lg-dialog-card,
+html[data-reduce-motion="on"] dialog.lg-modal[open] > .lg-modal-card {
+  animation: none !important;
+}
+
 
 
 

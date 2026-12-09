@@ -27,15 +27,18 @@ export default defineConfig(() => {
           theme_color: '#0B0F17',
           background_color: '#0B0F17',
           display: 'standalone',
+          display_override: ['standalone', 'minimal-ui'],
+          prefer_related_applications: false,
+          categories: ['finance', 'business', 'productivity'],
           orientation: 'any',
           dir: 'rtl',
           lang: 'fa',
           start_url: './',
           scope: './',
-          // Legacy public/pwa-maskable-512x512.png asset remains available for backwards compatibility; Billion.co uses the SVG brand mark below.
           icons: [
             { src: './pwa-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
             { src: './pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+            { src: './pwa-maskable-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
             { src: './pwa-maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
           ],
           shortcuts: [

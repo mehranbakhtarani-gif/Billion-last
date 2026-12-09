@@ -1,5 +1,13 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, ShieldAlert, X } from 'lucide-react';
+import {
+  MODAL_BACKDROP_TRANSITION,
+  MODAL_DIALOG_ANIMATE,
+  MODAL_DIALOG_EXIT,
+  MODAL_DIALOG_INITIAL,
+  MODAL_SPRING_TRANSITION,
+} from '../lib/modalMotion';
 
 export type FinancialConfirmTone = 'warning' | 'danger' | 'info';
 
@@ -124,18 +132,31 @@ export const FinancialConfirmProvider: React.FC<{ children: React.ReactNode }> =
   return (
     <FinancialConfirmContext.Provider value={confirm}>
       {children}
-      {pending && (
-        <div
-          className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm no-print"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="financial-confirm-title"
-          dir="rtl"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) settle(false);
-          }}
-        >
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden">
+      <AnimatePresence>
+        {pending && (
+          <motion.div
+            key="financial-confirm-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={MODAL_BACKDROP_TRANSITION}
+            className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm no-print"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="financial-confirm-title"
+            dir="rtl"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) settle(false);
+            }}
+          >
+            <motion.div
+              key="financial-confirm-dialog"
+              initial={MODAL_DIALOG_INITIAL}
+              animate={MODAL_DIALOG_ANIMATE}
+              exit={MODAL_DIALOG_EXIT}
+              transition={MODAL_SPRING_TRANSITION}
+              className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden"
+            >
             <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-3 min-w-0">
                 <div
@@ -220,9 +241,10 @@ export const FinancialConfirmProvider: React.FC<{ children: React.ReactNode }> =
                 {pending.options.confirmLabel || 'تأیید و اجرا'}
               </button>
             </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </FinancialConfirmContext.Provider>
   );
 };

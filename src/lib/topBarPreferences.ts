@@ -52,7 +52,7 @@ export const DEFAULT_TOPBAR_PREFERENCES: TopBarPreferences = {
   showCloudSync: true,
   showAppearance: true,
   showQuickTheme: true,
-  showQuickPrivacy: false,
+  showQuickPrivacy: true,
   showTableDensity: false,
   showActionPalette: false,
   showTabsBar: false,
