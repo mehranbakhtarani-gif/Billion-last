@@ -631,6 +631,7 @@ export const QuickPosSheet: React.FC<QuickPosSheetProps> = ({
               </div>
               <motion.button
                 type="button"
+                whileHover={{ y: -1, scale: 1.012 }}
                 whileTap={{ scaleX: 0.985, scaleY: 0.955 }}
                 transition={{ type: 'spring', stiffness: 520, damping: 28 }}
                 aria-busy={submitting}
@@ -642,7 +643,8 @@ export const QuickPosSheet: React.FC<QuickPosSheetProps> = ({
                 className="relative min-h-12 w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-teal-700 hover:bg-teal-800 disabled:opacity-55 disabled:cursor-not-allowed text-white text-sm font-extrabold shadow-lg shadow-teal-900/15 transition-colors"
               >
                 <span data-loading-indicator className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
-                  <LoaderCircle className="w-5 h-5 animate-spin" />
+                  <LoaderCircle className="w-5 h-5 animate-spin shrink-0" />
+                  <span className="text-xs font-semibold">در حال ثبت سند و به‌روزرسانی موجودی…</span>
                 </span>
                 <span data-button-label className="inline-flex items-center justify-center gap-2">
                   <Sparkles className="w-4 h-4" />
