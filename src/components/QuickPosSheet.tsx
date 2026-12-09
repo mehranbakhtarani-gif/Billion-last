@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   CreditCard,
   MessageCircle,
-  LoaderCircle,
   Plus,
   ReceiptText,
   RotateCcw,
@@ -629,29 +628,27 @@ export const QuickPosSheet: React.FC<QuickPosSheetProps> = ({
                   {formatMoney(computedSummary.grandTotal, preferredCurrencyUnit)}
                 </span>
               </div>
-              <motion.button
-                type="button"
+              <motion.div
+                className="w-full"
                 whileHover={{ y: -1, scale: 1.012 }}
                 whileTap={{ scaleX: 0.985, scaleY: 0.955 }}
                 transition={{ type: 'spring', stiffness: 520, damping: 28 }}
-                aria-busy={submitting}
-                disabled={computedSummary.items.length === 0 || submitting}
-                onClick={handleSettleAndSave}
-                data-morph-button
-                data-origin-motion
-                data-pressable
-                className="relative min-h-12 w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-teal-700 hover:bg-teal-800 disabled:opacity-55 disabled:cursor-not-allowed text-white text-sm font-extrabold shadow-lg shadow-teal-900/15 transition-colors"
               >
-                <span data-loading-indicator className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
-                  <LoaderCircle className="w-5 h-5 animate-spin shrink-0" />
-                  <span className="text-xs font-semibold">در حال ثبت سند و به‌روزرسانی موجودی…</span>
-                </span>
-                <span data-button-label className="inline-flex items-center justify-center gap-2">
-                  <Sparkles className="w-4 h-4" />
-                  ثبت و تسویه آنی فاکتور
-                </span>
-                <span className="sr-only" aria-live="polite">{submitting ? 'در حال ثبت فاکتور' : ''}</span>
-              </motion.button>
+                <GlisseButton
+                  variant="filled"
+                  tint="#0f766e"
+                  loading={submitting}
+                  disabled={computedSummary.items.length === 0 || submitting}
+                  onClick={handleSettleAndSave}
+                  className="w-full min-h-12 justify-center"
+                  icon={<Sparkles />}
+                  data-morph-button
+                  data-origin-motion
+                  data-pressable
+                >
+                  {submitting ? 'در حال ثبت سند و به‌روزرسانی موجودی…' : 'ثبت و تسویه آنی فاکتور'}
+                </GlisseButton>
+              </motion.div>
             </div>
           </>
         )}
