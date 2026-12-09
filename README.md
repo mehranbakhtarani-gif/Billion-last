@@ -4,10 +4,10 @@
 
 ## نسخه عملیاتی
 
-- برنامه: https://mehranbakhtarani-gif.github.io/Billion-app/
+- برنامه: https://mehranbakhtarani-gif.github.io/Billion-last/
 - مخزن: https://github.com/mehranbakhtarani-gif/Billion-app
-- گزارش CI: https://github.com/mehranbakhtarani-gif/Billion-app/actions/workflows/ci.yml
-- انتشار PWA: https://github.com/mehranbakhtarani-gif/Billion-app/actions/workflows/pages.yml
+- گزارش CI: https://github.com/mehranbakhtarani-gif/Billion-last/actions/workflows/ci.yml
+- انتشار PWA: https://github.com/mehranbakhtarani-gif/Billion-last/actions/workflows/pages.yml
 
 ## قابلیت‌های اصلی
 
@@ -43,4 +43,4 @@ npm run build
 
 برای جلوگیری از از دست رفتن اطلاعات، Restore یا همگام‌سازی اولیه نباید جایگزین پشتیبان‌گیری و بررسی اختلاف داده‌ها شود. ابزار ممیزی پشتیبان در مسیر زیر در دسترس است:
 
-https://mehranbakhtarani-gif.github.io/Billion-app/safety-backup-content-audit.html
+https://mehranbakhtarani-gif.github.io/Billion-last/safety-backup-content-audit.html
