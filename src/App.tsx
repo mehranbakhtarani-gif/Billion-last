@@ -518,13 +518,23 @@ export default function App() {
     }
 
     const docWithTransition = document as Document & {
-      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+      startViewTransition?: (cb: () => void) => {
+        ready?: Promise<void>;
+        updateCallbackDone?: Promise<void>;
+        finished?: Promise<void>;
+      };
     };
-    if (typeof docWithTransition.startViewTransition === 'function') {
+    if (
+      document.visibilityState === 'visible' &&
+      typeof docWithTransition.startViewTransition === 'function'
+    ) {
       try {
-        docWithTransition.startViewTransition(() => {
+        const transition = docWithTransition.startViewTransition(() => {
           update();
         });
+        transition?.ready?.catch(() => {});
+        transition?.updateCallbackDone?.catch(() => {});
+        transition?.finished?.catch(() => {});
         return;
       } catch {
         // Fallback to CSS cross-fade below
