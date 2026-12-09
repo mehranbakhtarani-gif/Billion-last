@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   Banknote,
   BookOpen,
   CheckCircle2,
   CreditCard,
   MessageCircle,
+  LoaderCircle,
   Plus,
   ReceiptText,
   RotateCcw,
@@ -327,7 +329,13 @@ export const QuickPosSheet: React.FC<QuickPosSheetProps> = ({
         className="px-4 pb-6 pt-1 space-y-4 max-h-[78dvh] overflow-y-auto overscroll-y-contain text-right"
       >
         {createdReceipt ? (
-          <div className="space-y-4 py-2">
+          <motion.div
+            className="space-y-4 py-2"
+            initial={{ opacity: 0, y: 10, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+            data-feedback="success"
+          >
             <div className="rounded-2xl border border-emerald-300/80 dark:border-emerald-700/70 bg-emerald-50/85 dark:bg-emerald-950/40 p-4 space-y-2.5">
               <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300">
                 <CheckCircle2 className="w-5 h-5 shrink-0" />
@@ -391,7 +399,7 @@ export const QuickPosSheet: React.FC<QuickPosSheetProps> = ({
                 مشاهده در دفتر فاکتورها و چاپ رسمی
               </button>
             )}
-          </div>
+          </motion.div>
         ) : (
           <>
             {/* Customer selector */}
@@ -428,17 +436,23 @@ export const QuickPosSheet: React.FC<QuickPosSheetProps> = ({
                 placeholder="نام کالا، کد SKU یا شماره لات را بنویسید..."
               />
               {topQuickProducts.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                <div data-scroll-snap="x" aria-label="کالاهای پرکاربرد" className="gap-1.5 pt-0.5 pb-1">
                   {topQuickProducts.map((pr) => (
-                    <button
+                    <motion.button
                       key={pr.id}
+                      layoutId={'pos-product-' + pr.id}
                       type="button"
                       onClick={() => addProductToCart(pr)}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/75 dark:bg-white/[0.05] hover:bg-teal-50/80 dark:hover:bg-teal-950/40 text-[11px] font-semibold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                      whileTap={{ scaleX: 0.96, scaleY: 0.91 }}
+                      whileHover={{ scale: 1.025 }}
+                      transition={{ type: 'spring', stiffness: 520, damping: 30 }}
+                      data-origin-motion
+                      data-pressable
+                      className="shrink-0 min-h-11 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/75 dark:bg-white/[0.05] hover:bg-teal-50/80 dark:hover:bg-teal-950/40 text-[11px] font-semibold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
                     >
                       <Plus className="w-3 h-3 text-teal-600 dark:text-teal-400 shrink-0" />
                       <span className="truncate max-w-[140px]">{pr.name}</span>
-                    </button>
+                    </motion.button>
                   ))}
                 </div>
               )}
@@ -468,12 +482,19 @@ export const QuickPosSheet: React.FC<QuickPosSheetProps> = ({
                 </div>
               ) : (
                 <div className="space-y-2">
+                  <AnimatePresence initial={false}>
                   {cartLines.map((line) => {
                     const pr = products.find((p) => p.id === line.productId);
                     if (!pr) return null;
                     return (
-                      <div
+                      <motion.div
                         key={pr.id}
+                        layout
+                        layoutId={'pos-product-' + pr.id}
+                        initial={{ opacity: 0, y: 12, scale: 0.97 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -8, scale: 0.97 }}
+                        transition={{ type: 'spring', stiffness: 460, damping: 34 }}
                         className="rounded-2xl border border-slate-200/85 dark:border-white/10 bg-white/75 dark:bg-white/[0.04] p-3 flex flex-wrap items-center justify-between gap-2.5"
                       >
                         <div className="min-w-0 flex-1">
@@ -514,9 +535,10 @@ export const QuickPosSheet: React.FC<QuickPosSheetProps> = ({
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
-                      </div>
+                      </motion.div>
                     );
                   })}
+                  </AnimatePresence>
                 </div>
               )}
             </div>
@@ -606,17 +628,27 @@ export const QuickPosSheet: React.FC<QuickPosSheetProps> = ({
                   {formatMoney(computedSummary.grandTotal, preferredCurrencyUnit)}
                 </span>
               </div>
-              <GlisseButton
-                variant="filled"
-                tint="#0f766e"
-                loading={submitting}
+              <motion.button
+                type="button"
+                whileTap={{ scaleX: 0.985, scaleY: 0.955 }}
+                transition={{ type: 'spring', stiffness: 520, damping: 28 }}
+                aria-busy={submitting}
                 disabled={computedSummary.items.length === 0 || submitting}
                 onClick={handleSettleAndSave}
-                className="w-full justify-center"
-                icon={<Sparkles />}
+                data-morph-button
+                data-origin-motion
+                data-pressable
+                className="relative min-h-12 w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-teal-700 hover:bg-teal-800 disabled:opacity-55 disabled:cursor-not-allowed text-white text-sm font-extrabold shadow-lg shadow-teal-900/15 transition-colors"
               >
-                ثبت و تسویه آنی فاکتور
-              </GlisseButton>
+                <span data-loading-indicator className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+                  <LoaderCircle className="w-5 h-5 animate-spin" />
+                </span>
+                <span data-button-label className="inline-flex items-center justify-center gap-2">
+                  <Sparkles className="w-4 h-4" />
+                  ثبت و تسویه آنی فاکتور
+                </span>
+                <span className="sr-only" aria-live="polite">{submitting ? 'در حال ثبت فاکتور' : ''}</span>
+              </motion.button>
             </div>
           </>
         )}
