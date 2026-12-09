@@ -326,7 +326,8 @@ export const QuickPosSheet: React.FC<QuickPosSheetProps> = ({
     >
       <div
         dir="rtl"
-        className="px-4 pb-6 pt-1 space-y-4 max-h-[78dvh] overflow-y-auto overscroll-y-contain text-right"
+        data-rubber-band
+        className="px-4 pb-6 pt-1 space-y-4 max-h-[78dvh] overflow-y-auto overscroll-y-auto text-right"
       >
         {createdReceipt ? (
           <motion.div
