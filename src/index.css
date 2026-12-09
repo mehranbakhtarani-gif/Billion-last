@@ -2893,3 +2893,32 @@ html[data-reduce-motion="on"] dialog.lg-modal[open] > .lg-modal-card {
   }
   [data-scroll-snap="x"], [data-scroll-snap="y"] { scroll-behavior: auto !important; }
 }
+
+
+/* Connected interaction refinements: touch sizing, native rubber-band and focus safety. */
+[data-origin-motion] {
+  transform-origin: var(--motion-origin-x, 50%) var(--motion-origin-y, 50%);
+}
+[data-pressable]:focus-visible,
+[data-origin-motion]:focus-visible {
+  outline: 2px solid var(--apex-primary);
+  outline-offset: 3px;
+}
+[data-scroll-snap="x"] {
+  scroll-padding-inline: 0.75rem;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+[data-scroll-snap="x"]::-webkit-scrollbar { display: none; }
+[data-scroll-snap="x"] > * { scroll-snap-align: start; scroll-snap-stop: always; }
+[data-rubber-band] {
+  overscroll-behavior-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.billion-touch-target { min-width: 44px; min-height: 44px; }
+@media (pointer: coarse) {
+  .billion-touch-target { min-width: 44px; min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-origin-motion], [data-pressable] { transform: none !important; }
+}
