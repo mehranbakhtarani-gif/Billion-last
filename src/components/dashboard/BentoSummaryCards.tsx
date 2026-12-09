@@ -283,6 +283,8 @@ const KpiCardSurface: React.FC<KpiCardContentProps> = ({
     <div
       role="button"
       tabIndex={0}
+      data-origin-motion
+      data-pressable
       style={{ borderRadius: compact ? 18 : 16 }}
       onClick={() => {
         if (!isCustomizing && !isDragging) {
@@ -465,6 +467,10 @@ const SortableKpiCard: React.FC<{
     >
       <motion.div
         layout={isDragging || isAnyDragging ? false : 'position'}
+        whileHover={!isDragging && !isAnyDragging && !isCustomizing ? { y: -2, scale: 1.012 } : undefined}
+        whileTap={!isDragging && !isAnyDragging && !isCustomizing ? { scaleX: 0.985, scaleY: 0.955 } : undefined}
+        data-origin-motion
+        data-pressable
         animate={{
           opacity: isDragging ? 0.32 : 1,
           scale: isDragging ? 0.98 : 1,
