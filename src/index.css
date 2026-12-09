@@ -2746,3 +2746,150 @@ html[data-reduce-motion="on"] dialog.lg-modal[open] > .lg-modal-card {
 
 
 
+
+
+/* Billion interaction system: motion primitives, tactile feedback and accessible defaults */
+:root {
+  --billion-motion-fast: 140ms;
+  --billion-motion-base: 240ms;
+  --billion-motion-emphasis: 420ms;
+  --billion-motion-ease: cubic-bezier(.2,.8,.2,1);
+  --billion-motion-spring: cubic-bezier(.22,1,.36,1);
+}
+
+/* Stagger children with data-stagger-item; delay is capped for large lists. */
+[data-stagger] > [data-stagger-item] {
+  animation: billion-stagger-in var(--billion-motion-emphasis) var(--billion-motion-spring) both;
+  animation-delay: calc(min(var(--stagger-index, 0), 12) * 38ms);
+}
+@keyframes billion-stagger-in {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* Click/tap origin can be set by the interaction handler via --motion-origin-x/y. */
+[data-origin-motion] {
+  transform-origin: var(--motion-origin-x, 50%) var(--motion-origin-y, 50%);
+  transition: transform var(--billion-motion-base) var(--billion-motion-spring),
+              opacity var(--billion-motion-base) ease;
+}
+
+/* Tactile press, impact squash and restrained emphasis. */
+[data-pressable] {
+  transform: translateZ(0);
+  transition: transform var(--billion-motion-fast) var(--billion-motion-spring),
+              box-shadow var(--billion-motion-base) ease,
+              filter var(--billion-motion-base) ease;
+  touch-action: manipulation;
+}
+[data-pressable]:active:not(:disabled) {
+  transform: scale(.975, .955);
+}
+[data-impact="true"] { animation: billion-impact 380ms var(--billion-motion-spring); }
+@keyframes billion-impact {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.045, .94); }
+  68% { transform: scale(.985, 1.018); }
+  100% { transform: scale(1); }
+}
+
+/* Scroll containers: cards settle on complete items after a flick. */
+[data-scroll-snap="x"] {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
+[data-scroll-snap="x"] > * {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+[data-scroll-snap="y"] {
+  overflow-y: auto;
+  scroll-snap-type: y proximity;
+  overscroll-behavior-y: contain;
+}
+[data-scroll-snap="y"] > * { scroll-snap-align: start; }
+
+/* Skeletons expose layout shape while data is loading. */
+.billion-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--apex-ink-muted) 10%, transparent);
+  border-radius: .65rem;
+}
+.billion-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, white 38%, transparent), transparent);
+  animation: billion-skeleton-shimmer 1.25s ease-in-out infinite;
+}
+@keyframes billion-skeleton-shimmer { to { transform: translateX(100%); } }
+
+/* Morph-capable action button: preserve label width while the indicator appears. */
+[data-morph-button][aria-busy="true"] {
+  pointer-events: none;
+}
+[data-morph-button] [data-loading-indicator] {
+  opacity: 0;
+  transform: scale(.65);
+  transition: opacity var(--billion-motion-fast), transform var(--billion-motion-base) var(--billion-motion-spring);
+}
+[data-morph-button][aria-busy="true"] [data-loading-indicator] {
+  opacity: 1;
+  transform: scale(1);
+}
+[data-morph-button][aria-busy="true"] [data-button-label] {
+  opacity: .0;
+  transition: opacity var(--billion-motion-fast);
+}
+
+/* Distinct but restrained success/error feedback; avoid layout-shifting animation. */
+[data-feedback="success"] { animation: billion-feedback-success 520ms var(--billion-motion-spring); }
+[data-feedback="error"] { animation: billion-feedback-error 420ms ease-out; }
+@keyframes billion-feedback-success {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--apex-income) 0%, transparent); }
+  45% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--apex-income) 18%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+@keyframes billion-feedback-error {
+  0%, 100% { transform: translateX(0); }
+  25%, 75% { transform: translateX(-3px); }
+  50% { transform: translateX(3px); }
+}
+
+/* Shared-element transitions can opt in with a stable view-transition-name. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: var(--billion-motion-spring);
+}
+::view-transition-old(root) { animation-name: billion-view-out; }
+::view-transition-new(root) { animation-name: billion-view-in; }
+@keyframes billion-view-out { to { opacity: 0; transform: scale(.99); } }
+@keyframes billion-view-in { from { opacity: 0; transform: scale(1.008); } to { opacity: 1; transform: scale(1); } }
+
+/* Keep interaction targets comfortable on touch screens. */
+@media (pointer: coarse) {
+  [data-pressable], button, [role="button"] { touch-action: manipulation; }
+}
+
+/* Motion must never obstruct accounting work or users who request reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  [data-stagger] > [data-stagger-item],
+  [data-impact="true"],
+  [data-feedback="success"],
+  [data-feedback="error"],
+  .billion-skeleton::after {
+    animation: none !important;
+  }
+  [data-origin-motion], [data-pressable],
+  [data-morph-button] [data-loading-indicator] {
+    transition-duration: 1ms !important;
+  }
+  [data-scroll-snap="x"], [data-scroll-snap="y"] { scroll-behavior: auto !important; }
+}
