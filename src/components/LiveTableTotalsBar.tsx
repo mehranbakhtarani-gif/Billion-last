@@ -1,6 +1,7 @@
 import React from 'react';
 import { Calculator } from 'lucide-react';
 import { toPersianDigits } from '../lib/format';
+import { AnimatedMetricValue } from './ui/AnimatedMetricValue';
 
 export interface LiveTotalMetric {
   label: string;
@@ -33,7 +34,7 @@ export const LiveTableTotalsBar: React.FC<LiveTableTotalsBarProps> = ({
         <Calculator className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
         <span className="font-semibold text-slate-800 dark:text-slate-200">جمع زنده فیلتر:</span>
         <span className="font-code tabular-nums">
-          {toPersianDigits(filteredCount)}
+          <AnimatedMetricValue value={toPersianDigits(filteredCount)} />
           {isFiltered ? ` از ${toPersianDigits(totalCount!)}` : ''} {entityLabel}
         </span>
       </div>
@@ -60,7 +61,7 @@ export const LiveTableTotalsBar: React.FC<LiveTableTotalsBarProps> = ({
               <div className="inline-flex items-center gap-1.5 whitespace-nowrap">
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">{m.label}:</span>
                 <strong className={`font-code tabular-nums font-bold ${valColor}`}>
-                  {m.value}
+                  <AnimatedMetricValue value={m.value} />
                 </strong>
               </div>
             </React.Fragment>
