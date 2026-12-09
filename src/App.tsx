@@ -2674,12 +2674,14 @@ export default function App() {
             zenTableMode ? 'max-w-none' : 'max-w-[1440px]'
           } w-full mx-auto focus:outline-none`}
         >
+          <AnimatePresence initial={false} mode="sync">
           <motion.div
             key={activeModule === 'dashboard' && activeSubKey === 'dash-analytics' ? 'dashboard:analytics' : activeModule}
             layout
             layoutId="billion-active-module-surface"
             initial={{ opacity: 0, y: 9, scale: 0.996 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -5, scale: 0.998 }}
             transition={{ layout: { type: 'spring', stiffness: 360, damping: 34 }, opacity: { duration: 0.18 }, y: { duration: 0.22 } }}
             className="apex-module-enter"
           >
@@ -2794,6 +2796,7 @@ export default function App() {
                 )}
             </Suspense>
           </motion.div>
+          </AnimatePresence>
         </main>
 
         {/* Floating Elevated Pill-Rounded Glassmorphic Mobile Bottom Tab Dock (< md only) */}
