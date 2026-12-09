@@ -1849,6 +1849,27 @@ html[data-reduce-motion="on"] .apex-shimmer::after {
   position: absolute;
 }
 
+.apex-floating-mobile-dock {
+  box-shadow:
+    0 16px 36px -10px rgba(15, 23, 42, 0.28),
+    0 6px 16px -6px rgba(15, 23, 42, 0.14),
+    0 1px 0 rgba(255, 255, 255, 0.85) inset;
+}
+
+.dark .apex-floating-mobile-dock {
+  box-shadow:
+    0 20px 44px -10px rgba(0, 0, 0, 0.78),
+    0 6px 18px -6px rgba(59, 102, 245, 0.20),
+    0 1px 0 rgba(255, 255, 255, 0.14) inset;
+}
+
+.theme-paper .apex-floating-mobile-dock {
+  box-shadow:
+    0 16px 34px -10px rgba(120, 88, 38, 0.24),
+    0 6px 14px -6px rgba(120, 88, 38, 0.12),
+    0 1px 0 rgba(255, 255, 255, 0.85) inset;
+}
+
 
 /* Individual raised glass buttons inside the mobile navigation dock (no nested backdrop-filter passes). */
 .apex-mobile-dock-item {

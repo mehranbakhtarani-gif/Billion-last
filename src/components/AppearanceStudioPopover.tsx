@@ -431,6 +431,7 @@ export const AppearanceStudioPopover: React.FC<{
           title="حالت حریم خصوصی فعال است — کلیک یا Alt+H برای نمایش مبالغ"
           aria-label="غیرفعال‌سازی حالت حریم خصوصی مبالغ"
           aria-pressed={true}
+          className="!rounded-full"
         >
           <span className="hidden xl:inline text-xs font-semibold">مخفی</span>
         </Button>
@@ -447,6 +448,7 @@ export const AppearanceStudioPopover: React.FC<{
         title="استودیو ظاهر، پوسته نمایش (روشن/تاریک/کاغذی) و حالت حریم خصوصی (Alt+H)"
         aria-label="استودیو ظاهر و پوسته نمایش"
         aria-expanded={open}
+        className="!rounded-full"
       />
 
       {open && (

@@ -300,7 +300,7 @@ export const HeaderMeshStatusWidget: React.FC<HeaderMeshStatusWidgetProps> = Rea
           title={statusTooltip}
           aria-label={`وضعیت زنده ۳ دستگاه: ${statusLabel}`}
           aria-expanded={open}
-          className={`relative h-9 px-2 sm:px-2.5 inline-flex items-center justify-center gap-2 rounded-xl border text-[11.5px] font-semibold transition-colors cursor-pointer shrink-0 whitespace-nowrap ${buttonToneClass}`}
+          className={`relative h-9 px-2.5 sm:px-3 inline-flex items-center justify-center gap-2 rounded-full border text-[11.5px] font-semibold transition-colors cursor-pointer shrink-0 whitespace-nowrap ${buttonToneClass}`}
         >
           {/* Subtle 3-Device Live Indicator Strip (Laptop · Mehran · Ehsan) */}
           <span

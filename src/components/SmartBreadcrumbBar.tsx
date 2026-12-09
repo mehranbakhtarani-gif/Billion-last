@@ -111,7 +111,7 @@ export const SmartBreadcrumbBar: React.FC<SmartBreadcrumbBarProps> = ({
       ref={barRef}
       data-tour="breadcrumb-bar"
       data-bar-glass={barGlassStyle}
-      className={`mt-0 px-3 sm:px-5 py-1.5 min-w-0 bg-white/90 dark:bg-[#0B1224]/90 flex items-center justify-between gap-2 text-[11.5px] no-print relative ${
+      className={`mt-0 px-3 sm:px-5 py-1.5 min-w-0 rounded-b-[26px] sm:rounded-b-[28px] bg-white/85 dark:bg-[#0B1224]/85 flex items-center justify-between gap-2 text-[11.5px] no-print relative ${
         openMenu ? Z_LAYER.breadcrumbOpen : Z_LAYER.content
       }`}
     >

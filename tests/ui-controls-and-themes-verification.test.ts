@@ -662,7 +662,7 @@ testCase('8. Auto-hiding scrollbars & unified rounded-2xl ScrollableSegmentedStr
 testCase('9. Mobile navigation unification, KPI-first dashboard ordering, compact header, and Invoices/Vouchers card views hold', () => {
   const appSrc = readRel('src/App.tsx');
   assert.ok(appSrc.includes("zenTableMode ? 'hidden' : 'hidden md:flex flex-col'"), 'Sidebar must stay hidden below md where mobile dock & drawer operate');
-  assert.ok(appSrc.includes('md:hidden absolute bottom-2.5'), 'Mobile dock must only appear below md so tablet/desktop use sidebar cleanly');
+  assert.ok(appSrc.includes('md:hidden absolute bottom-[calc(env(safe-area-inset-bottom,0px)+18px)]'), 'Mobile dock must only appear below md so tablet/desktop use sidebar cleanly');
 
   const dashSrc = readRel('src/components/DashboardView.tsx');
   assert.ok(dashSrc.includes('<span className="sm:hidden">داشبورد مالی</span>'), 'Dashboard title must render concise mobile label');

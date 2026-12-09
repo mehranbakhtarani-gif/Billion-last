@@ -978,7 +978,7 @@ export default function App() {
                     <motion.div
                       layoutId={`${layoutPrefix}ActiveNav`}
                       transition={{ type: 'spring', stiffness: 360, damping: 30, mass: 0.75 }}
-                      className="absolute inset-0 rounded-2xl bg-[#E4ECFF] dark:bg-[#3B66F5]/20 border border-[#3B66F5]/25 dark:border-[#4E78FF]/35 shadow-[0_0_24px_-8px_rgba(59,102,245,0.55)]"
+                      className="absolute inset-0 rounded-xl bg-[#E4ECFF] dark:bg-[#3B66F5]/20 border border-[#3B66F5]/25 dark:border-[#4E78FF]/35 shadow-[0_0_24px_-8px_rgba(59,102,245,0.55)]"
                     >
                       <span
                         aria-hidden="true"
@@ -1496,21 +1496,21 @@ export default function App() {
 
       {/* Main Content Shell */}
       <div className="flex-1 flex flex-col min-w-0 min-h-0 relative">
-        {/* Docked Architectural Top Header Stack */}
+        {/* Floating Rounded Architectural Top Header Stack */}
         <div
           data-bar-glass={topBarPrefs.glassStyle}
           className={`${
             topBarPrefs.stickyHeader
-              ? `sticky top-0 ${Z_LAYER.topChrome}`
+              ? `sticky top-2 sm:top-2.5 ${Z_LAYER.topChrome}`
               : `relative ${Z_LAYER.topChrome}`
-          } mx-2 mt-2 rounded-[26px] overflow-hidden flex flex-col gap-0 bg-white/95 dark:bg-[#0B1224]/95 border border-slate-200/90 dark:border-slate-800/80 shadow-sm`}
+          } mx-2.5 sm:mx-4 lg:mx-6 mt-2 sm:mt-2.5 rounded-[26px] sm:rounded-[28px] flex flex-col gap-0 bg-white/90 dark:bg-[#0B1224]/88 backdrop-blur-md border border-slate-200/85 dark:border-white/[0.11] shadow-[0_10px_28px_-14px_rgba(15,23,42,0.18),0_1px_0_rgba(255,255,255,0.75)_inset] dark:shadow-[0_14px_32px_-14px_rgba(0,0,0,0.68),0_1px_0_rgba(255,255,255,0.07)_inset]`}
         >
-        {/* Crisp Docked Top Utility Bar */}
+        {/* Crisp Floating Top Utility Bar */}
         <header
           data-bar-glass={topBarPrefs.glassStyle}
           className={`relative ${Z_LAYER.headerBar} mt-0 min-w-0 ${
             topBarPrefs.compactBar ? 'h-12' : 'h-14'
-          } px-2.5 sm:px-5 ${
+          } px-3 sm:px-5 ${
             topBarPrefs.showTabsBar || topBarPrefs.showBreadcrumbBar
               ? 'border-b border-slate-200/70 dark:border-slate-800/70'
               : ''
@@ -1525,7 +1525,7 @@ export default function App() {
                 onClick={toggleZenTableMode}
                 title="خروج از تمام‌عرض و نمایش سایدبار (Alt+F)"
                 aria-label="نمایش سایدبار"
-                className="inline-flex h-8 px-2 items-center justify-center gap-1 rounded-xl border border-[#3B66F5]/40 bg-[#E4ECFF] dark:bg-[#3B66F5]/25 text-[#2554EB] dark:text-[#8CA8FF] text-[11px] font-semibold cursor-pointer shrink-0 whitespace-nowrap"
+                className="inline-flex h-8 px-3 items-center justify-center gap-1 rounded-full border border-[#3B66F5]/40 bg-[#E4ECFF] dark:bg-[#3B66F5]/25 text-[#2554EB] dark:text-[#8CA8FF] text-[11px] font-semibold cursor-pointer shrink-0 whitespace-nowrap"
               >
                 <PanelRightOpen className="w-3.5 h-3.5 shrink-0" />
                 <span>نمایش منو</span>
@@ -1542,13 +1542,13 @@ export default function App() {
               type="button"
               data-tour="global-search"
               onClick={() => setShowCommandPalette(true)}
-              className="hidden lg:flex flex-1 max-w-[360px] min-w-0 h-9 items-center justify-between gap-3 px-3 text-xs text-slate-500 dark:text-slate-400 bg-[#F4F7FC] dark:bg-[#10182E] hover:bg-[#EDF2FA] dark:hover:bg-[#15203C] rounded-xl border border-slate-200/90 dark:border-slate-800 transition-colors cursor-pointer"
+              className="hidden lg:flex flex-1 max-w-[360px] min-w-0 h-9 items-center justify-between gap-3 px-3.5 text-xs text-slate-500 dark:text-slate-400 bg-[#F4F7FC] dark:bg-[#10182E] hover:bg-[#EDF2FA] dark:hover:bg-[#15203C] rounded-full border border-slate-200/90 dark:border-slate-800 transition-colors cursor-pointer"
             >
               <span className="flex items-center gap-2 min-w-0 truncate">
                 <Search className="w-3.5 h-3.5 shrink-0 text-[#3B66F5] dark:text-[#6087FF]" />
                 <span className="truncate">جستجو در منوها، اسناد و حساب‌ها...</span>
               </span>
-              <kbd className="font-code text-[10px] px-1.5 py-0.5 rounded-md bg-white dark:bg-[#0B1224] border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 shrink-0">
+              <kbd className="font-code text-[10px] px-2 py-0.5 rounded-full bg-white dark:bg-[#0B1224] border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 shrink-0">
                 Ctrl+K
               </kbd>
             </button>
@@ -1563,7 +1563,7 @@ export default function App() {
                 onClick={() => setShowCommandPalette(true)}
                 title="جستجوی هوشمند منوها، اسناد و حساب‌ها (Ctrl+K)"
                 aria-label="جستجوی هوشمند منوها، اسناد و حساب‌ها"
-                className="hidden min-[480px]:inline-flex lg:hidden h-9 w-9 items-center justify-center rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.08] transition-colors cursor-pointer shrink-0"
+                className="hidden min-[480px]:inline-flex lg:hidden h-9 w-9 items-center justify-center rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.08] transition-colors cursor-pointer shrink-0"
               >
                 <Search className="w-[18px] h-[18px]" />
               </button>
@@ -1584,7 +1584,7 @@ export default function App() {
                   title="ثبت سریع فاکتور، سند حسابداری یا چک جدید"
                   aria-label="ثبت سریع سند یا فاکتور جدید"
                   aria-expanded={showQuickCreateMenu}
-                  className="h-8 w-8 sm:h-9 sm:w-auto sm:px-3 min-w-0 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#3B66F5] hover:bg-[#2554EB] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="h-8 w-8 sm:h-9 sm:w-auto sm:px-3.5 min-w-0 inline-flex items-center justify-center gap-1.5 rounded-full bg-[#3B66F5] hover:bg-[#2554EB] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Plus className="w-3.5 h-3.5 shrink-0" />
                   <span className="hidden md:inline truncate">جدید</span>
@@ -1665,7 +1665,7 @@ export default function App() {
                 onClick={() => setShowActionPalette(true)}
                 title="پالت دستورات فوری حسابداری (Alt+P)"
                 aria-label="پالت دستورات فوری حسابداری"
-                className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-600 dark:text-slate-300 hover:bg-white/55 dark:hover:bg-white/[0.08] transition-colors cursor-pointer shrink-0"
+                className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-600 dark:text-slate-300 hover:bg-white/55 dark:hover:bg-white/[0.08] transition-colors cursor-pointer shrink-0"
               >
                 <Command className="w-[17px] h-[17px] text-indigo-600 dark:text-indigo-400" />
               </button>
@@ -1674,7 +1674,7 @@ export default function App() {
             {/* Optional Pinned Table Density Toggle (Alt+D) */}
             {topBarPrefs.showTableDensity && (
               <div className="hidden md:flex shrink-0">
-                <TableDensityToggle variant="header-button" className="h-9" />
+                <TableDensityToggle variant="header-button" className="h-9 !rounded-full" />
               </div>
             )}
 
@@ -1685,7 +1685,7 @@ export default function App() {
                 onClick={() => setShowCalculator((prev) => !prev)}
                 title="ماشین‌حساب حسابداری شناور با نوار کاغذی و تزریق به فیلد مبلغ (Alt+C)"
                 aria-label="باز کردن ماشین‌حساب حسابداری"
-                className={`hidden md:inline-flex h-9 w-9 items-center justify-center rounded-xl transition-colors cursor-pointer shrink-0 ${
+                className={`hidden md:inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors cursor-pointer shrink-0 ${
                   showCalculator
                     ? 'bg-teal-600 text-white shadow-xs'
                     : 'text-slate-600 dark:text-slate-300 hover:bg-white/55 dark:hover:bg-white/[0.08]'
@@ -1709,7 +1709,7 @@ export default function App() {
                 }}
                 title="مرکز اعلان‌های هوشمند (چک‌ها، تراز و ردپای آخرین اسناد)"
                 aria-label="مرکز اعلان‌های مالی و اقدامات اخیر"
-                className="relative h-8 w-8 sm:h-9 sm:w-9 inline-flex items-center justify-center rounded-xl text-slate-600 dark:text-slate-300 hover:bg-white/55 dark:hover:bg-white/[0.08] transition-colors cursor-pointer shrink-0"
+                className="relative h-8 w-8 sm:h-9 sm:w-9 inline-flex items-center justify-center rounded-full text-slate-600 dark:text-slate-300 hover:bg-white/55 dark:hover:bg-white/[0.08] transition-colors cursor-pointer shrink-0"
               >
                 <Bell className="w-[17px] h-[17px] sm:w-[18px] sm:h-[18px]" />
                 {chequeAlertSummary.urgentAlerts.length + auditReport.errorCount > 0 && (
@@ -1762,7 +1762,7 @@ export default function App() {
                 }
                 aria-label="مخفی‌سازی سریع مبالغ مالی"
                 aria-pressed={privacyBlur}
-                className={`inline-flex h-9 w-9 items-center justify-center rounded-xl transition-colors cursor-pointer shrink-0 ${
+                className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors cursor-pointer shrink-0 ${
                   privacyBlur
                     ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/50'
                     : 'text-slate-600 dark:text-slate-300 hover:bg-white/55 dark:hover:bg-white/[0.08]'
@@ -1789,7 +1789,7 @@ export default function App() {
                       : 'پوسته کاغذی — کلیک برای حالت تاریک'
                 }
                 aria-label="تغییر سریع پوسته نمایش"
-                className={`h-8 w-8 sm:h-9 sm:w-9 inline-flex items-center justify-center rounded-xl transition-colors cursor-pointer shrink-0 overflow-hidden ${
+                className={`h-8 w-8 sm:h-9 sm:w-9 inline-flex items-center justify-center rounded-full transition-colors cursor-pointer shrink-0 overflow-hidden ${
                   themeMode === 'paper'
                     ? 'bg-amber-100/80 text-amber-900 border border-amber-300/70'
                     : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.08]'
@@ -1850,7 +1850,7 @@ export default function App() {
                 title="ابزارهای سریع و شخصی‌سازی دکمه‌های نوار بالا"
                 aria-label="ابزارهای سریع و شخصی‌سازی نوار بالا"
                 aria-expanded={showToolsMenu}
-                className={`relative h-9 w-9 inline-flex items-center justify-center rounded-xl transition-colors cursor-pointer shrink-0 ${
+                className={`relative h-9 w-9 inline-flex items-center justify-center rounded-full transition-colors cursor-pointer shrink-0 ${
                   showToolsMenu
                     ? 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-400/40'
                     : 'text-slate-600 dark:text-slate-300 hover:bg-white/55 dark:hover:bg-white/[0.08]'
@@ -2401,7 +2401,7 @@ export default function App() {
                 title={`${activeOperator.fullName} — حساب کاربری و تنظیمات`}
                 aria-label="منوی حساب کاربری"
                 aria-expanded={showAccountMenu}
-                className="h-9 pl-1.5 pr-1 min-w-0 inline-flex items-center gap-2 rounded-xl hover:bg-white/55 dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
+                className="h-9 pl-2 pr-1 min-w-0 inline-flex items-center gap-2 rounded-full hover:bg-white/55 dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
               >
                 <span className="block w-7 h-7 shrink-0">
                   {profile.profilePhotoData && !avatarError ? (
@@ -2555,7 +2555,7 @@ export default function App() {
           onScroll={() => {
             if (hoveredSlimTip) setHoveredSlimTip(null);
           }}
-          className={`apex-autohide-scroll flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden overscroll-y-contain px-3 sm:px-4 lg:px-6 pt-3.5 scroll-pt-4 pb-28 sm:pb-32 md:pb-6 ${
+          className={`apex-autohide-scroll flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden overscroll-y-contain px-3 sm:px-4 lg:px-6 pt-3.5 scroll-pt-4 pb-32 sm:pb-36 md:pb-6 ${
             zenTableMode ? 'max-w-none' : 'max-w-[1440px]'
           } w-full mx-auto focus:outline-none`}
         >
@@ -2676,11 +2676,11 @@ export default function App() {
           </div>
         </main>
 
-        {/* Floating Deep-Frosted Glassmorphic Mobile Bottom Tab Dock (< md only, eliminating duplicate slim icon rail on phones) */}
+        {/* Floating Elevated Pill-Rounded Glassmorphic Mobile Bottom Tab Dock (< md only) */}
         <nav
           aria-label="دسترسی سریع موبایل"
           data-bar-glass={topBarPrefs.glassStyle}
-          className={`md:hidden absolute bottom-2.5 sm:bottom-3.5 pb-[env(safe-area-inset-bottom)] left-1/2 -translate-x-1/2 w-[calc(100%-16px)] max-w-[420px] ${Z_LAYER.mobileDock} rounded-[28px] apex-glass-bar px-2 py-2 no-print`}
+          className={`md:hidden absolute bottom-[calc(env(safe-area-inset-bottom,0px)+18px)] sm:bottom-[calc(env(safe-area-inset-bottom,0px)+22px)] left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[412px] ${Z_LAYER.mobileDock} rounded-[32px] apex-glass-bar apex-floating-mobile-dock p-1.5 no-print`}
         >
           <LayoutGroup id="mobile-bottom-dock">
             <div className="grid grid-cols-5 gap-1 min-w-0">
@@ -2742,21 +2742,21 @@ export default function App() {
                     onFocus={() => tab.prefetchMod && prefetchModule(tab.prefetchMod)}
                     onClick={tab.onClick}
                     aria-current={tab.isActive ? 'page' : undefined}
-                    className={`relative min-w-0 min-h-[44px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-2xl text-[10px] font-semibold transition-colors cursor-pointer ${
+                    className={`relative min-w-0 min-h-[46px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-[26px] text-[10px] font-semibold transition-colors cursor-pointer ${
                       tab.isActive
                         ? 'apex-mobile-dock-item--active text-indigo-700 dark:text-white'
-                        : 'text-slate-700 dark:text-slate-200 hover:bg-slate-900/[0.04] dark:hover:bg-white/[0.05]'
+                        : 'text-slate-700 dark:text-slate-200 hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.07]'
                     }`}
                   >
                     {tab.isActive && (
                       <motion.div
                         layoutId="mobileActiveNav"
                         transition={{ type: 'spring', stiffness: 360, damping: 30, mass: 0.78 }}
-                        className="apex-mobile-dock-item__active-glass absolute inset-0 rounded-xl"
+                        className="apex-mobile-dock-item__active-glass absolute inset-0 rounded-[26px]"
                       >
                         <span
                           aria-hidden="true"
-                          className="absolute top-0.5 left-1/2 -translate-x-1/2 w-5 h-[3px] rounded-full bg-[#3B66F5] dark:bg-[#628BFF] shadow-[0_0_8px_rgba(59,102,245,0.85)]"
+                          className="absolute top-1 left-1/2 -translate-x-1/2 w-5 h-[2.5px] rounded-full bg-[#3B66F5] dark:bg-[#628BFF] shadow-[0_0_8px_rgba(59,102,245,0.85)]"
                         />
                       </motion.div>
                     )}
