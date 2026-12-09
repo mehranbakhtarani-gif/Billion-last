@@ -2921,9 +2921,23 @@ export default function App() {
         open={showExitConfirmModal}
         onConfirm={() => {
           setShowExitConfirmModal(false);
-          window.history.go(-2);
+          try {
+            window.close();
+          } catch {}
+          setTimeout(() => {
+            try {
+              window.location.replace('about:blank');
+            } catch {
+              try {
+                window.location.href = 'about:blank';
+              } catch {}
+            }
+          }, 50);
         }}
-        onCancel={() => setShowExitConfirmModal(false)}
+        onCancel={() => {
+          setShowExitConfirmModal(false);
+          window.history.pushState({ apexAppRoot: true }, '', window.location.href);
+        }}
       />
     </div>
     </MotionConfig>
