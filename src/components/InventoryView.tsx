@@ -58,6 +58,9 @@ import { PriceListBuilderModal } from './PriceListBuilderModal';
 import { SmartReorderDashboard } from './SmartReorderDashboard';
 import { TableFocusWrapper } from './TableFocusWrapper';
 import { usePinnedRows } from '../hooks/usePinnedRows';
+import { LayoutGroup, motion } from 'framer-motion';
+import { FILTER_PILL_SPRING } from '../lib/tableMotion';
+import { AnimatedFilterPanel } from './ui/AnimatedFilterPanel';
 
 const INVENTORY_TABLE_COLUMNS: TableColumnDef[] = [
   { id: 'sku', label: 'کد / لات', required: true },
@@ -1035,38 +1038,57 @@ export const InventoryView: React.FC<{ initialIntent?: string; clearIntent?: () 
               emptyText="نخ یا کالایی منطبق با جستجوی شما یافت نشد."
             />
           </div>
-          <div className="apex-strip-shell apex-hscroll-strip no-scrollbar flex items-center gap-1 p-1 rounded-2xl overflow-x-auto max-w-full min-w-0">
-            <button
-              type="button"
-              onClick={() => setWarehouseFilter('all')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-xl whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                warehouseFilter === 'all'
-                  ? 'bg-white dark:bg-[#3B66F5] text-[#2554EB] dark:text-white font-semibold shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-              }`}
-            >
-              همه انبارها
-            </button>
-            {warehouses.map((w) => (
+          <LayoutGroup id="inventory-warehouse-filter">
+            <div className="apex-strip-shell apex-hscroll-strip no-scrollbar flex items-center gap-1 p-1 rounded-2xl overflow-x-auto max-w-full min-w-0">
               <button
-                key={w}
                 type="button"
-                onClick={() => setWarehouseFilter(w)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-xl whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                  warehouseFilter === w
-                    ? 'bg-white dark:bg-[#3B66F5] text-[#2554EB] dark:text-white font-semibold shadow-xs'
+                onClick={() => setWarehouseFilter('all')}
+                className={`relative px-3 py-1.5 text-xs font-medium rounded-xl whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  warehouseFilter === 'all'
+                    ? 'text-[#2554EB] dark:text-white font-semibold'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                 }`}
               >
-                {w}
+                {warehouseFilter === 'all' && (
+                  <motion.span
+                    layoutId="inventory-warehouse-active-bg"
+                    transition={FILTER_PILL_SPRING}
+                    className="absolute inset-0 rounded-xl bg-white dark:bg-[#3B66F5] shadow-xs"
+                  />
+                )}
+                <span className="relative z-10">همه انبارها</span>
               </button>
-            ))}
-          </div>
+              {warehouses.map((w) => {
+                const isActive = warehouseFilter === w;
+                return (
+                  <button
+                    key={w}
+                    type="button"
+                    onClick={() => setWarehouseFilter(w)}
+                    className={`relative px-3 py-1.5 text-xs font-medium rounded-xl whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                      isActive
+                        ? 'text-[#2554EB] dark:text-white font-semibold'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="inventory-warehouse-active-bg"
+                        transition={FILTER_PILL_SPRING}
+                        className="absolute inset-0 rounded-xl bg-white dark:bg-[#3B66F5] shadow-xs"
+                      />
+                    )}
+                    <span className="relative z-10">{w}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </LayoutGroup>
         </div>
       </div>
 
       {/* Bulk Stocktaking Banner */}
-      {bulkMode && (
+      <AnimatedFilterPanel open={bulkMode} alwaysOpenAbove={false}>
         <div className="bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs">
           <div className="space-y-1">
             <div className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -1102,7 +1124,7 @@ export const InventoryView: React.FC<{ initialIntent?: string; clearIntent?: () 
             </button>
           </div>
         </div>
-      )}
+      </AnimatedFilterPanel>
 
       {/* Authentic Holoo Apex 9.6 Product Entry Form (4-Tab Classic Layout) */}
       {showForm && (

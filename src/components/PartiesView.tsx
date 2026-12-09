@@ -64,6 +64,8 @@ import { TableFocusWrapper } from './TableFocusWrapper';
 import { SplitCompareWorkspaceModal } from './SplitCompareWorkspaceModal';
 import { PartyLedgerDrawer } from './PartyLedgerDrawer';
 import { EmptyState } from './ui/EmptyState';
+import { LayoutGroup, motion } from 'framer-motion';
+import { FILTER_PILL_SPRING } from '../lib/tableMotion';
 
 const PARTY_LABELS: Record<PartyType, string> = {
   customer: 'مشتری (خریدار)',
@@ -640,22 +642,34 @@ export const PartiesView: React.FC<{ initialIntent?: string; clearIntent?: () =>
       )}
 
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 no-print min-w-0">
-        <div className="apex-strip-shell apex-hscroll-strip no-scrollbar flex items-center gap-1 p-1 rounded-2xl overflow-x-auto max-w-full min-w-0">
-          {(['all', 'customer', 'vendor', 'both', 'intermediary'] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setFilter(t)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-xl whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                filter === t
-                  ? 'bg-white dark:bg-[#3B66F5] text-[#2554EB] dark:text-white font-semibold shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-              }`}
-            >
-              {t === 'all' ? 'همه اشخاص' : PARTY_LABELS[t]}
-            </button>
-          ))}
-        </div>
+        <LayoutGroup id="parties-type-filter">
+          <div className="apex-strip-shell apex-hscroll-strip no-scrollbar flex items-center gap-1 p-1 rounded-2xl overflow-x-auto max-w-full min-w-0">
+            {(['all', 'customer', 'vendor', 'both', 'intermediary'] as const).map((t) => {
+              const isActive = filter === t;
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setFilter(t)}
+                  className={`relative px-3 py-1.5 text-xs font-medium rounded-xl whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    isActive
+                      ? 'text-[#2554EB] dark:text-white font-semibold'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="parties-type-active-bg"
+                      transition={FILTER_PILL_SPRING}
+                      className="absolute inset-0 rounded-xl bg-white dark:bg-[#3B66F5] shadow-xs"
+                    />
+                  )}
+                  <span className="relative z-10">{t === 'all' ? 'همه اشخاص' : PARTY_LABELS[t]}</span>
+                </button>
+              );
+            })}
+          </div>
+        </LayoutGroup>
         <div className="flex items-center gap-2.5 w-full md:w-auto min-w-0">
           <TableDensityToggle variant="segmented" rowCount={filtered.length} />
           <div className="flex-1 md:w-80">

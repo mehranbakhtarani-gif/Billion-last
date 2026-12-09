@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ClipboardCheck,
   AlertTriangle,
+  ChevronDown,
   ChevronLeft,
   Columns2,
   Columns3,
@@ -43,13 +44,15 @@ import {
 } from '../lib/accountingReportExport';
 import { ReportPrintPdfModal } from './ReportPrintPdfModal';
 import { MessengerShareActions } from './MessengerShareActions';
-import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion';
 import { SmartSearchCombobox, SmartSearchOption } from './SmartSearchCombobox';
 import { ResourcePressureBanner } from './ResourcePressureBanner';
 import { useMemoryLeakGuard } from '../hooks/useMemoryLeakGuard';
 import { useVirtualList } from '../hooks/useVirtualList';
+import { AnimatedFilterPanel } from './ui/AnimatedFilterPanel';
 import {
   ROW_LAYOUT_TRANSITION,
+  SEARCH_DROPDOWN_SPRING,
   shouldAnimateTableLayout,
   TABLE_ROW_ANIMATE,
   TABLE_ROW_EXIT,
@@ -130,6 +133,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ initialIntent, clearIn
 
   const [tab, setTab] = useState<ReportTab>('trial');
   const [showMobileReportTools, setShowMobileReportTools] = useState(false);
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const [printModalOpen, setPrintModalOpen] = useState(false);
   const [drillVoucher, setDrillVoucher] = useState<Voucher | null>(null);
   const [statutoryMonth, setStatutoryMonth] = useState('آبان ۱۴۰۵');
@@ -888,9 +892,20 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ initialIntent, clearIn
           >
             <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
             <span>ابزارها و فیلترهای گزارش</span>
+            <motion.span
+              animate={{ rotate: showMobileReportTools ? 180 : 0 }}
+              transition={prefersReducedMotion ? { duration: 0.01 } : SEARCH_DROPDOWN_SPRING}
+              className="inline-flex"
+            >
+              <ChevronDown className="w-3.5 h-3.5" />
+            </motion.span>
           </button>
 
-          <div className={`${showMobileReportTools ? 'flex' : 'hidden sm:flex'} flex-wrap items-center gap-2`}>
+          <AnimatedFilterPanel
+            open={showMobileReportTools}
+            alwaysOpenAbove="sm"
+            innerClassName="flex flex-wrap items-center gap-2"
+          >
             <TableDensityToggle variant="segmented" showVolumeAdaptiveToggle />
             <button
               type="button"
@@ -936,7 +951,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ initialIntent, clearIn
               <Download className="w-4 h-4" />
               <span>خروجی اکسل (CSV)</span>
             </button>
-          </div>
+          </AnimatedFilterPanel>
           <button
             type="button"
             onClick={() => setPrintModalOpen(true)}

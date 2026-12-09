@@ -1,7 +1,14 @@
 import React from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Clock, RotateCcw } from 'lucide-react';
 import { CurrencyUnit } from '../types/accounting';
 import { formatCompactMoney, toPersianDigits } from '../lib/format';
+import {
+  FILTER_CHIP_ANIMATE,
+  FILTER_CHIP_EXIT,
+  FILTER_CHIP_INITIAL,
+  FILTER_CHIP_TRANSITION,
+} from '../lib/tableMotion';
 
 export type AgingBucketKey = 'all' | '0-30' | '31-60' | '61-90' | '90+';
 
@@ -67,6 +74,7 @@ export const AgingDrilldownBar: React.FC<AgingDrilldownBarProps> = ({
 }) => {
   const totalAmount = buckets.reduce((s, b) => s + b.amount, 0);
   const totalCount = buckets.reduce((s, b) => s + b.count, 0);
+  const prefersReducedMotion = useReducedMotion();
 
   if (totalCount === 0) return null;
 
@@ -92,16 +100,23 @@ export const AgingDrilldownBar: React.FC<AgingDrilldownBarProps> = ({
             </strong>{' '}
             ({toPersianDigits(totalCount)} {itemUnitLabel})
           </span>
-          {activeBucket !== 'all' && (
-            <button
-              type="button"
-              onClick={() => onSelectBucket('all')}
-              className="inline-flex items-center gap-1 text-indigo-700 dark:text-indigo-400 hover:underline font-semibold cursor-pointer whitespace-nowrap"
-            >
-              <RotateCcw className="w-3 h-3" />
-              <span>نمایش همه بازه‌ها</span>
-            </button>
-          )}
+          <AnimatePresence initial={false}>
+            {activeBucket !== 'all' && (
+              <motion.button
+                key="aging-reset-btn"
+                type="button"
+                initial={prefersReducedMotion ? { opacity: 1 } : FILTER_CHIP_INITIAL}
+                animate={FILTER_CHIP_ANIMATE}
+                exit={prefersReducedMotion ? { opacity: 0 } : FILTER_CHIP_EXIT}
+                transition={prefersReducedMotion ? { duration: 0.01 } : FILTER_CHIP_TRANSITION}
+                onClick={() => onSelectBucket('all')}
+                className="inline-flex items-center gap-1 text-indigo-700 dark:text-indigo-400 hover:underline font-semibold cursor-pointer whitespace-nowrap"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>نمایش همه بازه‌ها</span>
+              </motion.button>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 

@@ -544,7 +544,7 @@ export const SmartDashboardSearchBox: React.FC<{
   value: string;
   onChange: (next: string) => void;
   onNavigate: (mod: ActiveModule, intent?: string, subKey?: string) => void;
-  onOpenVoiceSearch: () => void;
+  onOpenVoiceSearch?: () => void;
 }> = ({ value, onChange, onNavigate, onOpenVoiceSearch }) => {
   const dataset = useSmartSearchDataset();
   const debouncedValue = useDebouncedValue(value, 70);
@@ -628,18 +628,20 @@ export const SmartDashboardSearchBox: React.FC<{
             <X className="w-3.5 h-3.5" />
           </button>
         )}
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.94 }}
-          transition={springCurve}
-          onClick={onOpenVoiceSearch}
-          aria-label="جستجوی صوتی مالی"
-          title="جستجوی صوتی مالی (فارسی)"
-          className="h-8 px-2.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/70 inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
-        >
-          <Mic className="w-3.5 h-3.5 shrink-0" />
-          <span>صوتی</span>
-        </motion.button>
+        {onOpenVoiceSearch && (
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.94 }}
+            transition={springCurve}
+            onClick={onOpenVoiceSearch}
+            aria-label="جستجوی صوتی مالی"
+            title="جستجوی صوتی مالی (فارسی)"
+            className="h-8 px-2.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/70 inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+          >
+            <Mic className="w-3.5 h-3.5 shrink-0" />
+            <span>صوتی</span>
+          </motion.button>
+        )}
       </div>
 
       {/* Live Smart Search Dropdown (Menus + Accounting Entities) */}

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ChevronDown, CornerDownLeft, Filter, Mic, Search, Sparkles, Square, X } from 'lucide-react';
 import {
   fuzzyScoreFields,
@@ -10,6 +11,17 @@ import { toPersianDigits } from '../lib/format';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { usePersianSpeechRecognition } from '../hooks/usePersianSpeechRecognition';
 import { normalizeSpokenPersianNumbers } from '../lib/financialVoiceSearch';
+import {
+  FILTER_CHIP_ANIMATE,
+  FILTER_CHIP_EXIT,
+  FILTER_CHIP_INITIAL,
+  FILTER_CHIP_TRANSITION,
+  SEARCH_DROPDOWN_ANIMATE,
+  SEARCH_DROPDOWN_EXIT,
+  SEARCH_DROPDOWN_INITIAL,
+  SEARCH_DROPDOWN_SPRING,
+} from '../lib/tableMotion';
+import { AnimatedFilterPanel } from './ui/AnimatedFilterPanel';
 
 export interface FuzzyTableOption {
   id: string;
@@ -90,6 +102,7 @@ export const FuzzyTableSearch: React.FC<FuzzyTableSearchProps> = ({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const prefersReducedMotion = useReducedMotion();
 
   const debouncedQuery = useDebouncedValue(query, 90);
 
@@ -216,11 +229,21 @@ export const FuzzyTableSearch: React.FC<FuzzyTableSearchProps> = ({
         />
 
         <div className="flex items-center gap-1 shrink-0">
-          {showCounter && (
-            <span className="font-code tabular-nums text-[10px] font-semibold px-1.5 py-0.5 rounded bg-teal-50 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800 whitespace-nowrap">
-              {toPersianDigits(matchedCount)} / {toPersianDigits(totalCount)}
-            </span>
-          )}
+          <AnimatePresence mode="popLayout" initial={false}>
+            {showCounter && (
+              <motion.span
+                key="fuzzy-match-counter"
+                layout={!prefersReducedMotion}
+                initial={prefersReducedMotion ? { opacity: 1 } : FILTER_CHIP_INITIAL}
+                animate={FILTER_CHIP_ANIMATE}
+                exit={prefersReducedMotion ? { opacity: 0 } : FILTER_CHIP_EXIT}
+                transition={prefersReducedMotion ? { duration: 0.01 } : FILTER_CHIP_TRANSITION}
+                className="font-code tabular-nums text-[10px] font-semibold px-1.5 py-0.5 rounded bg-teal-50 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800 whitespace-nowrap"
+              >
+                {toPersianDigits(matchedCount)} / {toPersianDigits(totalCount)}
+              </motion.span>
+            )}
+          </AnimatePresence>
           <button
             type="button"
             tabIndex={-1}
@@ -246,45 +269,71 @@ export const FuzzyTableSearch: React.FC<FuzzyTableSearchProps> = ({
               <Mic className="w-3.5 h-3.5" />
             )}
           </button>
-          {query ? (
-            <button
-              type="button"
-              tabIndex={-1}
-              onClick={() => {
-                onQueryChange('');
-                inputRef.current?.focus();
-              }}
-              className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
-              title="پاک کردن فیلتر"
-              aria-label="پاک کردن فیلتر"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              tabIndex={-1}
-              onClick={() => {
-                setOpen((prev) => !prev);
-                if (!open) inputRef.current?.focus();
-              }}
-              className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
-              aria-label="باز کردن پیشنهادها"
-            >
-              <ChevronDown className="w-3.5 h-3.5" />
-            </button>
-          )}
+          <AnimatePresence mode="wait" initial={false}>
+            {query ? (
+              <motion.button
+                key="fuzzy-clear-btn"
+                type="button"
+                tabIndex={-1}
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.85 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                transition={{ duration: 0.14 }}
+                onClick={() => {
+                  onQueryChange('');
+                  inputRef.current?.focus();
+                }}
+                className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                title="پاک کردن فیلتر"
+                aria-label="پاک کردن فیلتر"
+              >
+                <X className="w-3.5 h-3.5" />
+              </motion.button>
+            ) : (
+              <motion.button
+                key="fuzzy-chevron-btn"
+                type="button"
+                tabIndex={-1}
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.85 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                transition={{ duration: 0.14 }}
+                onClick={() => {
+                  setOpen((prev) => !prev);
+                  if (!open) inputRef.current?.focus();
+                }}
+                className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                aria-label="باز کردن پیشنهادها"
+              >
+                <motion.span
+                  animate={{ rotate: open ? 180 : 0 }}
+                  transition={prefersReducedMotion ? { duration: 0.01 } : SEARCH_DROPDOWN_SPRING}
+                  className="inline-flex items-center justify-center"
+                >
+                  <ChevronDown className="w-3.5 h-3.5" />
+                </motion.span>
+              </motion.button>
+            )}
+          </AnimatePresence>
         </div>
       </div>
-      {voiceSearch.errorMessage && (
+      <AnimatedFilterPanel open={Boolean(voiceSearch.errorMessage)} alwaysOpenAbove={false}>
         <div className="mt-1 text-[11px] text-rose-600 dark:text-rose-400 px-1">
           {voiceSearch.errorMessage}
         </div>
-      )}
+      </AnimatedFilterPanel>
 
       {/* Live Fuzzy Suggestions Dropdown */}
-      {open && (
-        <div className="absolute right-0 left-0 mt-1.5 z-50 max-w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            key="fuzzy-suggestions-dropdown"
+            initial={prefersReducedMotion ? { opacity: 1 } : SEARCH_DROPDOWN_INITIAL}
+            animate={SEARCH_DROPDOWN_ANIMATE}
+            exit={prefersReducedMotion ? { opacity: 0 } : SEARCH_DROPDOWN_EXIT}
+            transition={prefersReducedMotion ? { duration: 0.01 } : SEARCH_DROPDOWN_SPRING}
+            className="absolute right-0 left-0 mt-1.5 z-50 max-w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden will-change-transform"
+          >
           <div className="px-3.5 py-2 bg-slate-50 dark:bg-slate-950 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-slate-500">
             <span className="flex items-center gap-1.5 font-medium min-w-0">
               <Sparkles className="w-3 h-3 text-teal-600 dark:text-teal-400 shrink-0" />
@@ -406,8 +455,9 @@ export const FuzzyTableSearch: React.FC<FuzzyTableSearchProps> = ({
               <span>Shift+Enter فیلتر</span>
             </span>
           </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

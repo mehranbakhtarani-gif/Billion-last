@@ -8,6 +8,7 @@ import {
   Calculator,
   CheckCircle2,
   CheckSquare,
+  ChevronDown,
   Edit3,
   FileSpreadsheet,
   Landmark,
@@ -42,12 +43,14 @@ import {
   buildSmsUrl,
   formatChequeReminderShareMessage,
 } from '../lib/apexExtensions';
-import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion';
 import { MessengerShareActions } from './MessengerShareActions';
 import { SmartSearchCombobox, SmartSearchOption } from './SmartSearchCombobox';
 import { FuzzyTableOption, FuzzyTableSearch } from './FuzzyTableSearch';
+import { AnimatedFilterPanel } from './ui/AnimatedFilterPanel';
 import {
   ROW_LAYOUT_TRANSITION,
+  SEARCH_DROPDOWN_SPRING,
   shouldAnimateTableLayout,
   TABLE_ROW_ANIMATE,
   TABLE_ROW_EXIT,
@@ -152,6 +155,7 @@ export const TreasuryView: React.FC<TreasuryViewProps> = ({ initialIntent, clear
   const [selectedChequeIds, setSelectedChequeIds] = useState<Set<string>>(() => new Set());
   const [showBatchChequeModal, setShowBatchChequeModal] = useState(false);
   const [showMobileChequeFilters, setShowMobileChequeFilters] = useState(false);
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const [maturityBucket, setMaturityBucket] = useState<ChequeMaturityBucketKey>('all');
   const [drawerPartyId, setDrawerPartyId] = useState<string | null>(null);
   const drawerParty = useMemo(
@@ -941,21 +945,31 @@ export const TreasuryView: React.FC<TreasuryViewProps> = ({ initialIntent, clear
                 <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
                 <span>فیلترهای پیشرفته چک و خط زمانی سررسید</span>
               </span>
-              <span className="text-[11px] font-code px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800">
-                {showMobileChequeFilters ? 'بستن' : 'نمایش'}
+              <span className="inline-flex items-center gap-1 text-[11px] font-code px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800">
+                <span>{showMobileChequeFilters ? 'بستن' : 'نمایش'}</span>
+                <motion.span
+                  animate={{ rotate: showMobileChequeFilters ? 180 : 0 }}
+                  transition={prefersReducedMotion ? { duration: 0.01 } : SEARCH_DROPDOWN_SPRING}
+                  className="inline-flex"
+                >
+                  <ChevronDown className="w-3.5 h-3.5" />
+                </motion.span>
               </span>
             </button>
           </div>
 
           {/* Visual Cheque Maturity Timeline Gauge (collapsed on mobile unless toggled or active) */}
-          <div className={showMobileChequeFilters || maturityBucket !== 'all' ? 'block' : 'hidden sm:block'}>
+          <AnimatedFilterPanel
+            open={showMobileChequeFilters || maturityBucket !== 'all'}
+            alwaysOpenAbove="sm"
+          >
             <ChequeMaturityTimeline
               cheques={scopedCheques}
               unit={unit}
               activeBucket={maturityBucket}
               onSelectBucket={setMaturityBucket}
             />
-          </div>
+          </AnimatedFilterPanel>
 
           {/* Holoo Smart Cheque Search Bar */}
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col lg:flex-row lg:items-end justify-between gap-3 min-w-0">
@@ -1000,7 +1014,11 @@ export const TreasuryView: React.FC<TreasuryViewProps> = ({ initialIntent, clear
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">نیازمند اقدام ({toPersianDigits(needsActionChequesCount)})</span>
               </button>
-              <div className={`${showMobileChequeFilters ? 'flex' : 'hidden sm:flex'} flex-wrap items-center gap-2`}>
+              <AnimatedFilterPanel
+                open={showMobileChequeFilters}
+                alwaysOpenAbove="sm"
+                innerClassName="flex flex-wrap items-center gap-2"
+              >
                 <button
                   type="button"
                   onClick={() => {
@@ -1048,7 +1066,7 @@ export const TreasuryView: React.FC<TreasuryViewProps> = ({ initialIntent, clear
                     </option>
                   ))}
                 </select>
-              </div>
+              </AnimatedFilterPanel>
               <button
                 type="button"
                 onClick={() => setShowAddCheque(true)}
@@ -1060,7 +1078,7 @@ export const TreasuryView: React.FC<TreasuryViewProps> = ({ initialIntent, clear
             </div>
           </div>
 
-          <div className={showMobileChequeFilters ? 'block' : 'hidden sm:block'}>
+          <AnimatedFilterPanel open={showMobileChequeFilters} alwaysOpenAbove="sm">
             <SavedSmartViewsBar
               views={chequeSavedViews}
               activeViewId={activeChequeViewId}
@@ -1097,7 +1115,7 @@ export const TreasuryView: React.FC<TreasuryViewProps> = ({ initialIntent, clear
                 if (activeChequeViewId === viewId) setActiveChequeViewId(null);
               }}
             />
-          </div>
+          </AnimatedFilterPanel>
 
           {showAddCheque && (
             <form

@@ -1,7 +1,17 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, Columns3, Pin, RotateCcw } from 'lucide-react';
 import { toPersianDigits } from '../lib/format';
+import {
+  FILTER_CHIP_ANIMATE,
+  FILTER_CHIP_EXIT,
+  FILTER_CHIP_INITIAL,
+  FILTER_CHIP_TRANSITION,
+  SEARCH_DROPDOWN_ANIMATE,
+  SEARCH_DROPDOWN_EXIT,
+  SEARCH_DROPDOWN_INITIAL,
+  SEARCH_DROPDOWN_SPRING,
+} from '../lib/tableMotion';
 
 export interface TableColumnDef {
   id: string;
@@ -128,6 +138,7 @@ export const TableColumnCustomizer: React.FC<TableColumnCustomizerProps> = ({
 }) => {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     if (!open) return;
@@ -162,21 +173,30 @@ export const TableColumnCustomizer: React.FC<TableColumnCustomizerProps> = ({
       >
         <Columns3 className="w-3.5 h-3.5 shrink-0" />
         <span>ستون‌ها</span>
-        {hiddenCount > 0 && (
-          <span className="font-code text-[10.5px] font-semibold">
-            ({toPersianDigits(columns.length - hiddenCount)}/{toPersianDigits(columns.length)})
-          </span>
-        )}
+        <AnimatePresence initial={false}>
+          {hiddenCount > 0 && (
+            <motion.span
+              key="col-hidden-count"
+              initial={prefersReducedMotion ? { opacity: 1 } : FILTER_CHIP_INITIAL}
+              animate={FILTER_CHIP_ANIMATE}
+              exit={prefersReducedMotion ? { opacity: 0 } : FILTER_CHIP_EXIT}
+              transition={prefersReducedMotion ? { duration: 0.01 } : FILTER_CHIP_TRANSITION}
+              className="font-code text-[10.5px] font-semibold"
+            >
+              ({toPersianDigits(columns.length - hiddenCount)}/{toPersianDigits(columns.length)})
+            </motion.span>
+          )}
+        </AnimatePresence>
       </button>
 
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: 6, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 4, scale: 0.98 }}
-            transition={{ duration: 0.14 }}
-            className="absolute left-0 mt-1.5 w-64 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl z-40 overflow-hidden text-right"
+            initial={prefersReducedMotion ? { opacity: 1 } : SEARCH_DROPDOWN_INITIAL}
+            animate={SEARCH_DROPDOWN_ANIMATE}
+            exit={prefersReducedMotion ? { opacity: 0 } : SEARCH_DROPDOWN_EXIT}
+            transition={prefersReducedMotion ? { duration: 0.01 } : SEARCH_DROPDOWN_SPRING}
+            className="absolute left-0 mt-1.5 w-64 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl z-40 overflow-hidden text-right will-change-transform"
           >
             <div className="px-3.5 py-2.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
               <span className="text-xs font-bold text-slate-800 dark:text-slate-100">

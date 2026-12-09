@@ -13,6 +13,7 @@ import {
   BookmarkPlus,
   Camera,
   CheckSquare,
+  ChevronDown,
   Copy,
   CreditCard,
   Download,
@@ -32,6 +33,7 @@ import {
   PlayCircle,
   Plus,
   Printer,
+  Search,
   SlidersHorizontal,
   Sparkles,
   Table2,
@@ -162,9 +164,15 @@ import {
 import { ScrollableSegmentedStrip } from './ui/ScrollableSegmentedStrip';
 import { SmoothSwitch as Switch } from './ui/SmoothSwitch';
 import { useAdaptivePerformance } from '../lib/smartMotion';
+import { AnimatedFilterBadge, AnimatedFilterPanel } from './ui/AnimatedFilterPanel';
 import {
+  FILTER_CHIP_ANIMATE,
+  FILTER_CHIP_EXIT,
+  FILTER_CHIP_INITIAL,
+  FILTER_CHIP_TRANSITION,
   getSkeletonRowShimmerDelayMs,
   ROW_LAYOUT_TRANSITION,
+  SEARCH_DROPDOWN_SPRING,
   shouldAnimateTableLayout,
   SKELETON_ROW_VARIANTS,
   SKELETON_TBODY_VARIANTS,
@@ -309,6 +317,7 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
   const [isSavingInvoice, setIsSavingInvoice] = useState(false);
   const [showMobileFilterSheet, setShowMobileFilterSheet] = useState(false);
   const [showMobileAdvancedTools, setShowMobileAdvancedTools] = useState(false);
+  const [showInlineTableSearch, setShowInlineTableSearch] = useState(true);
   const [quickEntrySheetOpen, setQuickEntrySheetOpen] = useState(false);
   const [isTableTransitioning, setIsTableTransitioning] = useState<boolean>(false);
   const quickFilterInputRef = useRef<HTMLInputElement | null>(null);
@@ -1418,8 +1427,11 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
     const onGlobalKeyDown = (e: KeyboardEvent) => {
       if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !isEditableElement(e.target)) {
         e.preventDefault();
-        quickFilterInputRef.current?.focus();
-        quickFilterInputRef.current?.select();
+        setShowInlineTableSearch(true);
+        window.requestAnimationFrame(() => {
+          quickFilterInputRef.current?.focus();
+          quickFilterInputRef.current?.select();
+        });
       } else if (e.altKey && (e.key.toLowerCase() === 'n' || e.code === 'KeyN')) {
         e.preventDefault();
         openComposerWithType('sale');
@@ -3601,14 +3613,24 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
             <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
             <span>فیلترهای پیشرفته، سنی‌سازی و ابزارهای مقایسه/چاپ</span>
           </span>
-          <span className="text-[11px] font-code px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800">
-            {showMobileAdvancedTools ? 'بستن' : 'نمایش'}
+          <span className="inline-flex items-center gap-1 text-[11px] font-code px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800">
+            <span>{showMobileAdvancedTools ? 'بستن' : 'نمایش'}</span>
+            <motion.span
+              animate={{ rotate: showMobileAdvancedTools ? 180 : 0 }}
+              transition={prefersReducedMotion ? { duration: 0.01 } : SEARCH_DROPDOWN_SPRING}
+              className="inline-flex"
+            >
+              <ChevronDown className="w-3.5 h-3.5" />
+            </motion.span>
           </span>
         </button>
       </div>
 
       {/* Interactive Credit Invoice Aging Drill-Down Bar (collapsed on mobile unless toggled or active) */}
-      <div className={showMobileAdvancedTools || agingBucket !== 'all' ? 'block' : 'hidden sm:block'}>
+      <AnimatedFilterPanel
+        open={showMobileAdvancedTools || agingBucket !== 'all'}
+        alwaysOpenAbove="sm"
+      >
         <AgingDrilldownBar
           title="سنی‌سازی تعاملی فاکتورهای نسیه باز"
           subtitle="کلیک روی هر بازه سنی، جدول فاکتورها را همان لحظه فیلتر می‌کند"
@@ -3618,7 +3640,7 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
           unit={unit}
           itemUnitLabel="فاکتور"
         />
-      </div>
+      </AnimatedFilterPanel>
 
       {/* Invoices Table (Clean single-layer translucent container for 120fps scrolling + unstacked Glisse toolbar controls) */}
       <TableFocusWrapper
@@ -3629,7 +3651,7 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
         className="glisse-table-surface rounded-[26px] overflow-hidden no-print"
         toolbarExtra={
           <div className="flex items-center gap-1.5">
-            {pinnedInvoices.pinnedCount > 0 && (
+            <AnimatedFilterBadge show={pinnedInvoices.pinnedCount > 0}>
               <button
                 type="button"
                 onClick={pinnedInvoices.clearPinned}
@@ -3640,7 +3662,29 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
                 <span>{toPersianDigits(pinnedInvoices.pinnedCount)} پین‌شده</span>
                 <X className="w-3 h-3 opacity-70" />
               </button>
-            )}
+            </AnimatedFilterBadge>
+            <button
+              type="button"
+              onClick={() => {
+                setShowInlineTableSearch((prev) => {
+                  const next = !prev;
+                  if (next) {
+                    window.requestAnimationFrame(() => quickFilterInputRef.current?.focus());
+                  }
+                  return next;
+                });
+              }}
+              aria-expanded={showInlineTableSearch || Boolean(tableQuickFilter.trim())}
+              title={showInlineTableSearch ? 'پنهان کردن جستجوی درون‌جدولی' : 'نمایش جستجوی درون‌جدولی (کلید /)'}
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                showInlineTableSearch || Boolean(tableQuickFilter.trim())
+                  ? 'border-teal-200 dark:border-teal-800 bg-teal-50/80 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300'
+                  : 'border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <Search className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden md:inline">جستجو</span>
+            </button>
             <div className="inline-flex items-center gap-0.5 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100/70 dark:bg-slate-900">
               <button
                 type="button"
@@ -3739,7 +3783,11 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
               </span>
             </div>
 
-            <div className={`${showMobileAdvancedTools ? 'flex' : 'hidden sm:flex'} flex-wrap items-center gap-2 min-w-0`}>
+            <AnimatedFilterPanel
+              open={showMobileAdvancedTools}
+              alwaysOpenAbove="sm"
+              innerClassName="flex flex-wrap items-center gap-2 min-w-0"
+            >
               {/* Unified Table Density Switcher (Comfortable / Compact + Volume Adaptive) */}
               <TableDensityToggle variant="segmented" rowCount={filteredInvoices.length} />
               {invoiceListViewMode === 'table' && (
@@ -3790,53 +3838,66 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
                   <span className="truncate">خرید</span>
                 </span>
               </div>
-            </div>
+            </AnimatedFilterPanel>
           </div>
 
           {/* Dynamic Inline Table Search / Filter (Glisse SearchField + SegmentedControl Scope) */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 pt-1 min-w-0">
-            <div className="flex-1 min-w-0 max-w-md">
-              <SearchField
-                ref={quickFilterInputRef}
-                size="sm"
-                value={tableQuickFilter}
-                onValueChange={setTableQuickFilter}
-                aria-label="فیلتر لحظه‌ای جدول بر اساس شماره فاکتور یا نام طرف‌حساب"
-                placeholder={
-                  tableQuickScope === 'invoiceNumber'
-                    ? 'فیلتر لحظه‌ای با شماره فاکتور (کلید / برای فوکوس)...'
-                    : tableQuickScope === 'partyName'
-                      ? 'فیلتر لحظه‌ای با نام مشتری یا تامین‌کننده...'
-                      : 'فیلتر لحظه‌ای جدول (شماره فاکتور یا نام طرف‌حساب)...'
-                }
-                className="w-full"
-              />
-            </div>
+          <AnimatedFilterPanel
+            open={showInlineTableSearch || Boolean(tableQuickFilter.trim())}
+            alwaysOpenAbove={false}
+          >
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 pt-1 min-w-0">
+              <div className="flex-1 min-w-0 max-w-md">
+                <SearchField
+                  ref={quickFilterInputRef}
+                  size="sm"
+                  value={tableQuickFilter}
+                  onValueChange={setTableQuickFilter}
+                  aria-label="فیلتر لحظه‌ای جدول بر اساس شماره فاکتور یا نام طرف‌حساب"
+                  placeholder={
+                    tableQuickScope === 'invoiceNumber'
+                      ? 'فیلتر لحظه‌ای با شماره فاکتور (کلید / برای فوکوس)...'
+                      : tableQuickScope === 'partyName'
+                        ? 'فیلتر لحظه‌ای با نام مشتری یا تامین‌کننده...'
+                        : 'فیلتر لحظه‌ای جدول (شماره فاکتور یا نام طرف‌حساب)...'
+                  }
+                  className="w-full"
+                />
+              </div>
 
-            <div className={`${showMobileAdvancedTools ? 'flex' : 'hidden sm:flex'} flex-wrap items-center justify-between md:justify-end gap-2.5 min-w-0 max-w-full`}>
-              <ScrollableSegmentedStrip
-                size="sm"
-                tabWidth="116px"
-                aria-label="دامنه جستجوی جدول فاکتورها"
-                value={tableQuickScope}
-                onValueChange={(v) =>
-                  setTableQuickScope(v as 'all' | 'invoiceNumber' | 'partyName')
-                }
-                items={[
-                  { value: 'partyName', label: <span dir="rtl">فقط طرف‌حساب</span> },
-                  { value: 'invoiceNumber', label: <span dir="rtl">فقط شماره فاکتور</span> },
-                  { value: 'all', label: <span dir="rtl">شماره و طرف‌حساب</span> },
-                ]}
-              />
+              <AnimatedFilterPanel
+                open={showMobileAdvancedTools}
+                alwaysOpenAbove="sm"
+                innerClassName="flex flex-wrap items-center justify-between md:justify-end gap-2.5 min-w-0 max-w-full"
+              >
+                <ScrollableSegmentedStrip
+                  size="sm"
+                  tabWidth="116px"
+                  aria-label="دامنه جستجوی جدول فاکتورها"
+                  value={tableQuickScope}
+                  onValueChange={(v) =>
+                    setTableQuickScope(v as 'all' | 'invoiceNumber' | 'partyName')
+                  }
+                  items={[
+                    { value: 'partyName', label: <span dir="rtl">فقط طرف‌حساب</span> },
+                    { value: 'invoiceNumber', label: <span dir="rtl">فقط شماره فاکتور</span> },
+                    { value: 'all', label: <span dir="rtl">شماره و طرف‌حساب</span> },
+                  ]}
+                />
 
-              <span className="text-[11px] font-code tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap truncate">
-                {toPersianDigits(filteredInvoices.length)} از {toPersianDigits(typeScopedInvoices.length)} فاکتور
-              </span>
+                <span className="text-[11px] font-code tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap truncate">
+                  {toPersianDigits(filteredInvoices.length)} از {toPersianDigits(typeScopedInvoices.length)} فاکتور
+                </span>
+              </AnimatedFilterPanel>
             </div>
-          </div>
+          </AnimatedFilterPanel>
 
           {/* Saved Filter Presets & One-Click Needs-Action Bar (Features #4 & #6) */}
-          <div className={`${showMobileAdvancedTools ? 'flex' : 'hidden sm:flex'} flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/70 dark:border-slate-800/80 min-w-0`}>
+          <AnimatedFilterPanel
+            open={showMobileAdvancedTools}
+            alwaysOpenAbove="sm"
+            innerClassName="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/70 dark:border-slate-800/80 min-w-0"
+          >
             <div className="flex flex-wrap items-center gap-1.5 min-w-0">
               <button
                 type="button"
@@ -3849,92 +3910,116 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
               >
                 <span className="truncate">همه موارد</span>
               </button>
-              {savedPresets.map((preset) => {
-                const active = isPresetActive(preset);
-                const isAttentionPreset = preset.id === 'preset-needs-action';
-                return (
-                  <div key={preset.id} className="inline-flex items-center min-w-0">
-                    <button
-                      type="button"
-                      onClick={() => (active ? resetAllTableFilters() : applySavedPreset(preset))}
-                      className={`min-w-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
-                        active
-                          ? isAttentionPreset
-                            ? 'bg-amber-600 text-white'
-                            : 'bg-teal-700 text-white'
-                          : isAttentionPreset && needsActionCount > 0
-                            ? 'bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/60'
-                            : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                      }`}
+              <AnimatePresence mode="popLayout" initial={false}>
+                {savedPresets.map((preset) => {
+                  const active = isPresetActive(preset);
+                  const isAttentionPreset = preset.id === 'preset-needs-action';
+                  return (
+                    <motion.div
+                      key={preset.id}
+                      layout={!prefersReducedMotion}
+                      initial={prefersReducedMotion ? { opacity: 1 } : FILTER_CHIP_INITIAL}
+                      animate={FILTER_CHIP_ANIMATE}
+                      exit={prefersReducedMotion ? { opacity: 0 } : FILTER_CHIP_EXIT}
+                      transition={prefersReducedMotion ? { duration: 0.01 } : FILTER_CHIP_TRANSITION}
+                      className="inline-flex items-center min-w-0"
                     >
-                      {isAttentionPreset && <AlertTriangle className="w-3 h-3 shrink-0" />}
-                      <span className="truncate">{preset.label}</span>
-                      {isAttentionPreset && (
-                        <span className="font-code tabular-nums opacity-90 shrink-0">
-                          ({toPersianDigits(needsActionCount)})
-                        </span>
-                      )}
-                    </button>
-                    {!preset.builtIn && (
                       <button
                         type="button"
-                        onClick={() => handleDeleteCustomPreset(preset.id)}
-                        title="حذف فیلتر ذخیره‌شده"
-                        className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer shrink-0"
+                        onClick={() => (active ? resetAllTableFilters() : applySavedPreset(preset))}
+                        className={`min-w-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                          active
+                            ? isAttentionPreset
+                              ? 'bg-amber-600 text-white'
+                              : 'bg-teal-700 text-white'
+                            : isAttentionPreset && needsActionCount > 0
+                              ? 'bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/60'
+                              : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                        }`}
                       >
-                        <X className="w-3 h-3" />
+                        {isAttentionPreset && <AlertTriangle className="w-3 h-3 shrink-0" />}
+                        <span className="truncate">{preset.label}</span>
+                        {isAttentionPreset && (
+                          <span className="font-code tabular-nums opacity-90 shrink-0">
+                            ({toPersianDigits(needsActionCount)})
+                          </span>
+                        )}
                       </button>
-                    )}
-                  </div>
-                );
-              })}
+                      {!preset.builtIn && (
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteCustomPreset(preset.id)}
+                          title="حذف فیلتر ذخیره‌شده"
+                          className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer shrink-0"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      )}
+                    </motion.div>
+                  );
+                })}
+              </AnimatePresence>
             </div>
 
             <div className="flex items-center gap-1.5 min-w-0">
-              {showSavePresetInput ? (
-                <div className="flex items-center gap-1 min-w-0">
-                  <input
-                    value={newPresetLabel}
-                    onChange={(e) => setNewPresetLabel(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        handleSaveCurrentPreset();
-                      } else if (e.key === 'Escape') {
-                        setShowSavePresetInput(false);
-                      }
-                    }}
-                    placeholder="نام فیلتر (مثلاً نسیه البرز)..."
-                    className="w-40 min-w-0 px-2 py-1 text-[11px] rounded-md border border-teal-300 dark:border-teal-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
-                    autoFocus
-                  />
-                  <button
-                    type="button"
-                    onClick={handleSaveCurrentPreset}
-                    className="px-2 py-1 rounded-md bg-teal-700 text-white text-[11px] font-semibold cursor-pointer shrink-0"
+              <AnimatePresence mode="wait" initial={false}>
+                {showSavePresetInput ? (
+                  <motion.div
+                    key="save-preset-form"
+                    initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: -6 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: -4 }}
+                    transition={prefersReducedMotion ? { duration: 0.01 } : FILTER_CHIP_TRANSITION}
+                    className="flex items-center gap-1 min-w-0"
                   >
-                    ذخیره
-                  </button>
-                  <button
+                    <input
+                      value={newPresetLabel}
+                      onChange={(e) => setNewPresetLabel(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleSaveCurrentPreset();
+                        } else if (e.key === 'Escape') {
+                          setShowSavePresetInput(false);
+                        }
+                      }}
+                      placeholder="نام فیلتر (مثلاً نسیه البرز)..."
+                      className="w-40 min-w-0 px-2 py-1 text-[11px] rounded-md border border-teal-300 dark:border-teal-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+                      autoFocus
+                    />
+                    <button
+                      type="button"
+                      onClick={handleSaveCurrentPreset}
+                      className="px-2 py-1 rounded-md bg-teal-700 text-white text-[11px] font-semibold cursor-pointer shrink-0"
+                    >
+                      ذخیره
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowSavePresetInput(false)}
+                      className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer shrink-0"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </motion.div>
+                ) : (
+                  <motion.button
+                    key="save-preset-trigger"
                     type="button"
-                    onClick={() => setShowSavePresetInput(false)}
-                    className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer shrink-0"
+                    initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0 }}
+                    transition={{ duration: 0.14 }}
+                    onClick={() => setShowSavePresetInput(true)}
+                    className="min-w-0 inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium text-teal-800 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 whitespace-nowrap cursor-pointer"
                   >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setShowSavePresetInput(true)}
-                  className="min-w-0 inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium text-teal-800 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 whitespace-nowrap cursor-pointer"
-                >
-                  <BookmarkPlus className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">ذخیره فیلتر فعلی</span>
-                </button>
-              )}
+                    <BookmarkPlus className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">ذخیره فیلتر فعلی</span>
+                  </motion.button>
+                )}
+              </AnimatePresence>
             </div>
-          </div>
+          </AnimatedFilterPanel>
         </div>
         <ContextMenu
           aria-label="منوی عملیات سریع فاکتور"

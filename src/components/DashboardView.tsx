@@ -74,23 +74,19 @@ import {
 import { ActiveModule } from '../types/accounting';
 import { OfflineSyncHealthDashboard } from './OfflineSyncHealthDashboard';
 import { BentoSummaryCards, type BentoSummaryCardItem } from './dashboard/BentoSummaryCards';
-import { AccountWatchlistCard } from './dashboard/AccountWatchlistCard';
 import { PendingApprovalSummaryCards } from './dashboard/PendingApprovalSummaryCards';
 import { RecentInvoicesBentoCard } from './dashboard/RecentInvoicesBentoCard';
-import { QuickActionsAndAlertsBentoCard } from './dashboard/QuickActionsAndAlertsBentoCard';
 import { SortableDashboardCard } from './dashboard/SortableDashboardCard';
 import {
   BentoWidgetCardSkeleton,
   DashboardCompactStripSkeleton,
   FinancialRatiosStripSkeleton,
   MorningBriefingSkeleton,
-  OfflineIntelligenceBentoSkeleton,
 } from './dashboard/DashboardCardSkeletons';
 import {
   BalanceGlowLevel,
   getBalanceGlowClass,
   MorningSmartBriefingBar,
-  OfflineIntelligenceBentoGrid,
 } from './dashboard/OfflineIntelligenceBentoSection';
 import { useAppearancePreferences } from './AppearanceStudioPopover';
 import { buildBentoEntranceVariants, useAdaptivePerformance } from '../lib/smartMotion';
@@ -98,9 +94,7 @@ import { pushUndoAction } from '../lib/undoHistory';
 import { ScrollableSegmentedStrip } from './ui/ScrollableSegmentedStrip';
 import { AnimatedTabPanel } from './ui/AnimatedTabPanel';
 import { AnimatedMetricValue } from './ui/AnimatedMetricValue';
-import { FinancialVoiceSearchPanel } from './dashboard/FinancialVoiceSearchPanel';
 import { SmartDashboardSearchBox } from './SmartGlobalSearch';
-import { LiveFxTickerCard } from './LiveFxTickerCard';
 import { FinancialHeatmapCalendar } from './FinancialHeatmapCalendar';
 import { FinancialRatioTooltip } from './FinancialRatioTooltip';
 import {
@@ -110,7 +104,6 @@ import {
 import {
   auditPendingApprovalItems,
   buildDebtorReminderMessages,
-  computeExecutiveBriefing,
   evaluateSmartRules,
   loadSmartRules,
   saveSmartRules,
@@ -121,10 +114,7 @@ import { SmartVisionScannerModal } from './dashboard/SmartVisionScannerModal';
 import { MobileQuickEntrySheet } from './MobileQuickEntrySheet';
 import { MessengerShareActions } from './MessengerShareActions';
 import { formatChequeReminderShareMessage } from '../lib/apexExtensions';
-import {
-  ExecutiveBriefingStrip,
-  SmartIntelligenceHubPanel,
-} from './dashboard/SmartIntelligenceHubPanel';
+import { SmartIntelligenceHubPanel } from './dashboard/SmartIntelligenceHubPanel';
 import {
   DashboardCardExpandModal,
   type DashboardExpandableCardId,
@@ -137,7 +127,6 @@ import {
 } from './dashboard/HolooOperationsPanel';
 import type { LocalFirstMeshController } from '../hooks/useLocalFirstMeshSync';
 import { fuzzyFilterAndRank, normalizeFuzzyText } from '../lib/fuzzySearch';
-import type { FinancialVoiceSearchDataset } from '../lib/financialVoiceSearch';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import {
   DASHBOARD_WIDGET_META,
@@ -246,12 +235,6 @@ export const DashboardView: React.FC<{
     importDossiers,
     salesOrders,
     subcontractJobs,
-    employees,
-    assets,
-    costCenters,
-    currencies,
-    exchangeRates,
-    auditReport,
     activeOperator,
     createVoucher,
     finalizeVoucher,
@@ -272,10 +255,6 @@ export const DashboardView: React.FC<{
     reservedInvoices,
     warehouseSlips,
     pettyCashItems,
-    pettyCashCeilingIrr,
-    bankLoans,
-    installmentPlans,
-    dyeLots,
   } = useWorkspaceExtensions();
 
   const [activeWorkspaceTab, setActiveWorkspaceTab] = useState<DashboardWorkspaceTab>('executive');
@@ -349,22 +328,8 @@ export const DashboardView: React.FC<{
   const [isCustomizingLayout, setIsCustomizingLayout] = useState(false);
   const [activeDragWidgetId, setActiveDragWidgetId] = useState<DashboardWidgetCardId | null>(null);
 
-  // Financial Voice Search Modal State
-  const [voiceSearchOpen, setVoiceSearchOpen] = useState(false);
-  const [voiceAutoStart, setVoiceAutoStart] = useState(false);
-  const [voiceQuery, setVoiceQuery] = useState('');
-
   // Full-Size / Fullscreen Expanded Card Modal State
   const [expandedCardId, setExpandedCardId] = useState<DashboardExpandableCardId | null>(null);
-
-  const handleOpenVoiceSearch = useCallback(
-    (autoStart: boolean) => {
-      setVoiceQuery(quickSearch);
-      setVoiceAutoStart(autoStart);
-      setVoiceSearchOpen(true);
-    },
-    [quickSearch]
-  );
 
   const widgetSensors = useSensors(
     useSensor(PointerSensor, {
@@ -453,11 +418,14 @@ export const DashboardView: React.FC<{
 
   const [liquidityMetric, setLiquidityMetric] = useState<'balance' | 'inflow' | 'outflow'>('balance');
 
-  const visibleWidgetIds = useMemo(
-    () =>
-      dashboardLayout.widgetOrder.filter((id) => !dashboardLayout.hiddenWidgets.includes(id)),
-    [dashboardLayout]
-  );
+  // Streamlined executive home grid: keep only non-duplicate operational cards (recent_invoices + urgent_cheques)
+  const visibleWidgetIds = useMemo(() => {
+    const allowedExecutive = new Set<DashboardWidgetCardId>(['recent_invoices', 'urgent_cheques']);
+    const list = dashboardLayout.widgetOrder.filter(
+      (id) => allowedExecutive.has(id) && !dashboardLayout.hiddenWidgets.includes(id)
+    );
+    return list.length > 0 ? list : (['recent_invoices'] as DashboardWidgetCardId[]);
+  }, [dashboardLayout]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -488,21 +456,6 @@ export const DashboardView: React.FC<{
   const currencyWord = unit === 'IRT' ? 'تومان' : 'ریال';
   const unitLabel = unit === 'IRT' ? 'میلیون تومان' : 'میلیون ریال';
   const millionDivisor = unit === 'IRT' ? 10_000_000 : 1_000_000;
-
-  const voiceDataset = useMemo<FinancialVoiceSearchDataset>(
-    () => ({
-      invoices,
-      cheques,
-      parties,
-      products,
-      accounts,
-      vouchers,
-      trialBalance,
-      partyBalances,
-      unit,
-    }),
-    [invoices, cheques, parties, products, accounts, vouchers, trialBalance, partyBalances, unit]
-  );
 
   // Live Cash & Bank Liquidity (101xx + 102xx)
   const cashBalanceIrr = useMemo(
@@ -630,30 +583,6 @@ export const DashboardView: React.FC<{
         limit: 3,
       }),
     [parties, partyBalances, profile.companyName, unit]
-  );
-
-  const executiveBriefing = useMemo(
-    () =>
-      computeExecutiveBriefing({
-        liquidity,
-        liquidityRadar,
-        pendingSummary: pendingApprovalsSummary,
-        riskAuditMap,
-        parties,
-        partyBalances,
-        products,
-        unit,
-      }),
-    [
-      liquidity,
-      liquidityRadar,
-      pendingApprovalsSummary,
-      riskAuditMap,
-      parties,
-      partyBalances,
-      products,
-      unit,
-    ]
   );
 
   const handleBatchApproveSafeDrafts = useCallback(
@@ -1414,7 +1343,6 @@ export const DashboardView: React.FC<{
               if (activeWorkspaceTab !== 'executive') setActiveWorkspaceTab('executive');
             }}
             onNavigate={onNavigate}
-            onOpenVoiceSearch={() => handleOpenVoiceSearch(true)}
           />
           </div>
 
@@ -1700,22 +1628,26 @@ export const DashboardView: React.FC<{
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  {dashboardLayout.hiddenWidgets.length > 0 && (
+                  {dashboardLayout.hiddenWidgets.filter(
+                    (id) => id === 'recent_invoices' || id === 'urgent_cheques'
+                  ).length > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5">
-                      {dashboardLayout.hiddenWidgets.map((hiddenId) => (
-                        <motion.button
-                          key={hiddenId}
-                          type="button"
-                          layout
-                          whileTap={{ scale: 0.96 }}
-                          transition={snappySpring}
-                          onClick={() => handleToggleWidgetVisibility(hiddenId)}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100/70 dark:hover:bg-indigo-900/50 transition-colors whitespace-nowrap cursor-pointer"
-                        >
-                          <Eye className="w-3.5 h-3.5 shrink-0" />
-                          <span>نمایش {DASHBOARD_WIDGET_META[hiddenId].title}</span>
-                        </motion.button>
-                      ))}
+                      {dashboardLayout.hiddenWidgets
+                        .filter((id) => id === 'recent_invoices' || id === 'urgent_cheques')
+                        .map((hiddenId) => (
+                          <motion.button
+                            key={hiddenId}
+                            type="button"
+                            layout
+                            whileTap={{ scale: 0.96 }}
+                            transition={snappySpring}
+                            onClick={() => handleToggleWidgetVisibility(hiddenId)}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100/70 dark:hover:bg-indigo-900/50 transition-colors whitespace-nowrap cursor-pointer"
+                          >
+                            <Eye className="w-3.5 h-3.5 shrink-0" />
+                            <span>نمایش {DASHBOARD_WIDGET_META[hiddenId].title}</span>
+                          </motion.button>
+                        ))}
                     </div>
                   )}
 
@@ -1975,11 +1907,12 @@ export const DashboardView: React.FC<{
             );
           })()}
 
-          <motion.div variants={bentoMotionVariants.item} className="apex-bento-motion-item">
-            <LiveFxTickerCard onNavigate={onNavigate} />
-          </motion.div>
+          <div className="flex items-center gap-3 pt-1" aria-label="گروه شاخص‌های مالی و حساب‌ها">
+            <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">وضعیت مالی و حساب‌ها</h2>
+            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+          </div>
 
-          {/* Smart Daily Morning Briefing Bar with Live Balance-Aware Smart Glow */}
+          {/* Single Unified Daily Briefing Bar with Live Balance-Aware Smart Glow */}
           <motion.div variants={bentoMotionVariants.item} className="apex-bento-motion-item">
             {isDashboardLoading ? (
               <MorningBriefingSkeleton />
@@ -2000,151 +1933,12 @@ export const DashboardView: React.FC<{
             )}
           </motion.div>
 
-          <div className="flex items-center gap-3 pt-1" aria-label="گروه شاخص‌های مالی و حساب‌ها">
-            <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">وضعیت مالی و حساب‌ها</h2>
-            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-          </div>
-
-          {/* Zone 1.15: Pinned Account Watchlist with Live Balances & One-Click Ledger Jump */}
-          <motion.div variants={bentoMotionVariants.item} className="apex-bento-motion-item">
-            {isDashboardLoading ? (
-              <DashboardCompactStripSkeleton rows={1} />
-            ) : (
-              <AccountWatchlistCard onNavigate={onNavigate} />
-            )}
-          </motion.div>
-
-          {/* Zone 1.2: Smart Financial Ratios Strip with Interactive Hover Explanations */}
-          {isDashboardLoading ? (
-            <FinancialRatiosStripSkeleton />
-          ) : (() => {
-            const currentRatio =
-              balanceSheet.totalLiabilities > 0
-                ? balanceSheet.totalAssets / balanceSheet.totalLiabilities
-                : 0;
-            const totalReceivables = invoices
-              .filter((i) => i.status !== 'cancelled' && i.invoiceType === 'sale')
-              .reduce((s, i) => s + Math.max(0, i.creditAmount), 0);
-            const dsoDays =
-              incomeStatement.netSales > 0
-                ? Math.round((totalReceivables / incomeStatement.netSales) * 365)
-                : 0;
-            const grossPct = incomeStatement.grossMarginPct;
-            const netPct = incomeStatement.netMarginPct;
-
-            return (
-              <motion.div
-                variants={bentoMotionVariants.item}
-                className="apex-bento-motion-item"
-              >
-                <Glass
-                  variant="regular"
-                  style={{ borderRadius: 22 }}
-                  className="glisse-card-elevate px-4 py-3 grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs overflow-hidden"
-                >
-                <div className="flex flex-col gap-0.5">
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                    <FinancialRatioTooltip
-                      title="حاشیه سود ناخالص"
-                      valueLabel={`${toPersianDigits(grossPct.toFixed(1))}٪`}
-                      formula="(فروش خالص − بهای تمام‌شده کالا) ÷ فروش خالص × ۱۰۰"
-                      benchmark="معمولاً ۱۵٪ تا ۳۵٪ بسته به صنعت"
-                      interpretation="نشان می‌دهد پس از کسر بهای تمام‌شده کالا، چه درصدی از فروش برای پوشش هزینه‌های عملیاتی و سود باقی می‌ماند."
-                      tone={grossPct >= 15 ? 'healthy' : grossPct > 0 ? 'warning' : 'critical'}
-                    >
-                      <span>حاشیه سود ناخالص</span>
-                    </FinancialRatioTooltip>
-                  </div>
-                  <div className="font-code tabular-nums text-sm font-extrabold text-slate-900 dark:text-white">
-                    {toPersianDigits(grossPct.toFixed(1))}٪
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-0.5">
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                    <FinancialRatioTooltip
-                      title="حاشیه سود خالص"
-                      valueLabel={`${toPersianDigits(netPct.toFixed(1))}٪`}
-                      formula="سود خالص دوره ÷ فروش خالص × ۱۰۰"
-                      benchmark="بالاتر از ۱۰٪ نشانه سودآوری پایدار است"
-                      interpretation="سهم واقعی سود نهایی کسب‌وکار از هر ۱۰۰ واحد فروش پس از کسر تمامی هزینه‌ها."
-                      tone={netPct >= 10 ? 'healthy' : netPct > 0 ? 'warning' : 'critical'}
-                    >
-                      <span>حاشیه سود خالص</span>
-                    </FinancialRatioTooltip>
-                  </div>
-                  <div
-                    className={`font-code tabular-nums text-sm font-extrabold ${
-                      netPct >= 0
-                        ? 'text-emerald-700 dark:text-emerald-400'
-                        : 'text-rose-700 dark:text-rose-400'
-                    }`}
-                  >
-                    {toPersianDigits(netPct.toFixed(1))}٪
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-0.5">
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                    <FinancialRatioTooltip
-                      title="نسبت پوشش دارایی به بدهی"
-                      valueLabel={currentRatio > 0 ? `${toPersianDigits(currentRatio.toFixed(2))} برابر` : '—'}
-                      formula="جمع کل دارایی‌ها ÷ جمع کل بدهی‌ها"
-                      benchmark="بالای ۱.۵ برابر نشانه توان بازپرداخت قوی"
-                      interpretation="میزان توانایی شرکت در پوشش تعهدات مالی و بدهی‌ها از محل دارایی‌های موجود را می‌سنجد."
-                      tone={currentRatio >= 1.5 ? 'healthy' : currentRatio >= 1 ? 'warning' : 'critical'}
-                    >
-                      <span>نسبت پوشش دارایی/بدهی</span>
-                    </FinancialRatioTooltip>
-                  </div>
-                  <div className="font-code tabular-nums text-sm font-extrabold text-slate-900 dark:text-white">
-                    {currentRatio > 0 ? `${toPersianDigits(currentRatio.toFixed(2))}×` : '—'}
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-0.5">
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                    <FinancialRatioTooltip
-                      title="دوره وصول مطالبات (DSO)"
-                      valueLabel={`${toPersianDigits(dsoDays)} روز`}
-                      formula="(مانده مطالبات فروش نسیه ÷ فروش خالص) × ۳۶۵"
-                      benchmark="کمتر از ۴۵ روز مطلوب است"
-                      interpretation="میانگین تعداد روزهایی که طول می‌کشد فاکتورهای فروش نسیه به وجه نقد تبدیل شوند."
-                      tone={dsoDays <= 45 ? 'healthy' : dsoDays <= 75 ? 'warning' : 'critical'}
-                    >
-                      <span>دوره وصول مطالبات (DSO)</span>
-                    </FinancialRatioTooltip>
-                  </div>
-                  <div className="font-code tabular-nums text-sm font-extrabold text-slate-900 dark:text-white">
-                    {toPersianDigits(dsoDays)} روز
-                  </div>
-                </div>
-                </Glass>
-              </motion.div>
-            );
-          })()}
-
           <div className="flex items-center gap-3 pt-2" aria-label="گروه پیگیری‌ها و عملیات روزانه">
             <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">پیگیری‌ها و عملیات روزانه</h2>
             <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
           </div>
 
-          {/* Zone 1.25: Executive Smart Briefing Strip (Top 3 Actionable Priorities + Quick Jumps) */}
-          <motion.div variants={bentoMotionVariants.item} className="apex-bento-motion-item">
-            {isDashboardLoading ? (
-              <DashboardCompactStripSkeleton rows={1} />
-            ) : (
-              <ExecutiveBriefingStrip
-                priorities={executiveBriefing}
-                activeTriggersCount={smartRuleTriggers.length}
-                onNavigate={onNavigate}
-                onOpenIntelligenceTab={() => setActiveWorkspaceTab('intelligence')}
-                onOpenVisionScanner={() => setVisionScannerOpen(true)}
-              />
-            )}
-          </motion.div>
-
-          {/* Zone 1.5: Pending Approval Documents Summary Cards, Pre-Approval Risk Audit & Interactive One-Click Approval Viewer */}
+          {/* Pending Approval Documents Summary Cards, Pre-Approval Risk Audit & Interactive One-Click Approval Viewer */}
           <motion.div variants={bentoMotionVariants.item} className="apex-bento-motion-item">
             {isDashboardLoading ? (
               <DashboardCompactStripSkeleton rows={1} />
@@ -2202,13 +1996,19 @@ export const DashboardView: React.FC<{
                     {visibleWidgetIds.map((widgetId) => {
                       const meta = DASHBOARD_WIDGET_META[widgetId];
                       const canHide = visibleWidgetIds.length > 1;
+                      const executiveColSpan =
+                        visibleWidgetIds.length === 1
+                          ? 'lg:col-span-12'
+                          : widgetId === 'recent_invoices'
+                            ? 'lg:col-span-7'
+                            : 'lg:col-span-5';
 
                       return (
                         <SortableDashboardCard
                           key={widgetId}
                           id={widgetId}
                           title={meta.title}
-                          colSpanClass={meta.colSpanClass}
+                          colSpanClass={executiveColSpan}
                           isCustomizing={isCustomizingLayout}
                           isAnyDragging={activeDragWidgetId !== null}
                           canHide={canHide}
@@ -2230,161 +2030,6 @@ export const DashboardView: React.FC<{
                               dragControls={dragControls}
                               balanceGlowClass={balanceGlowClass}
                             />
-                          );
-                        }
-
-                        if (widgetId === 'quick_actions') {
-                          return (
-                            <QuickActionsAndAlertsBentoCard
-                              lowStockProducts={lowStockProducts}
-                              totalProductsCount={products.length}
-                              urgentChequesCount={pendingCheques.length}
-                              onNavigate={onNavigate}
-                              dragControls={dragControls}
-                              balanceGlowClass={balanceGlowClass}
-                            />
-                          );
-                        }
-
-                        if (widgetId === 'liquidity_pulse') {
-                          const chartAnimEnabled =
-                            adaptivePerf.effectiveTier !== 'eco' &&
-                            !adaptivePerf.hardwareHint.prefersReducedMotion;
-                          const netDiff =
-                            liquidityMetricSummary.totalInflow - liquidityMetricSummary.totalOutflow;
-                          return (
-                            <Glass
-                              variant="regular"
-                              style={{ borderRadius: 26 }}
-                              className="h-full glisse-card-elevate p-5 flex flex-col justify-between overflow-hidden"
-                            >
-                              <div className="relative z-10 flex flex-wrap items-start justify-between gap-3 mb-3">
-                                <div className="flex items-start gap-2 min-w-0">
-                                  {dragControls}
-                                  <div className="min-w-0">
-                                    <div className="flex items-center gap-2">
-                                      <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
-                                        مقایسه ورودی و خروجی ماهانه
-                                      </h2>
-                                      <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                                        ({unitLabel})
-                                      </span>
-                                    </div>
-                                    <div className="mt-1.5 flex items-baseline gap-2.5 flex-wrap">
-                                      <AnimatedMetricValue
-                                        value={`${netDiff >= 0 ? '+' : '−'}${toPersianDigits(
-                                          Math.abs(netDiff).toLocaleString('en-US')
-                                        )}`}
-                                        className={`text-xl sm:text-2xl font-extrabold tracking-tight font-code ${
-                                          netDiff >= 0
-                                            ? 'text-emerald-600 dark:text-emerald-400'
-                                            : 'text-rose-600 dark:text-rose-400'
-                                        }`}
-                                      />
-                                      <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                                        تراز خالص جریان نقد دوره
-                                      </span>
-                                    </div>
-                                  </div>
-                                </div>
-
-                                <div className="flex items-center gap-3 text-[11px] font-semibold shrink-0">
-                                  <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                                    ورودی
-                                  </span>
-                                  <span className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400">
-                                    <span className="w-2 h-2 rounded-full bg-rose-500" />
-                                    خروجی
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={() => setActiveWorkspaceTab('analytics')}
-                                    className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-[#3B66F5] dark:text-[#6B8EFF] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
-                                  >
-                                    <span>رادار ۳۰ روزه</span>
-                                    <ChevronLeft className="w-3.5 h-3.5" />
-                                  </button>
-                                </div>
-                              </div>
-
-                              <div className="relative z-10 h-52 w-full" dir="ltr">
-                                <ResponsiveContainer width="100%" height="100%">
-                                  <AreaChart
-                                    data={cashFlowChartData}
-                                    margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
-                                  >
-                                    <defs>
-                                      <linearGradient
-                                        id="execInflowCompareGrad"
-                                        x1="0"
-                                        y1="0"
-                                        x2="0"
-                                        y2="1"
-                                      >
-                                        <stop offset="5%" stopColor="#10b981" stopOpacity={0.28} />
-                                        <stop offset="95%" stopColor="#10b981" stopOpacity={0.01} />
-                                      </linearGradient>
-                                      <linearGradient
-                                        id="execOutflowCompareGrad"
-                                        x1="0"
-                                        y1="0"
-                                        x2="0"
-                                        y2="1"
-                                      >
-                                        <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.24} />
-                                        <stop offset="95%" stopColor="#f43f5e" stopOpacity={0.01} />
-                                      </linearGradient>
-                                    </defs>
-                                    <CartesianGrid
-                                      strokeDasharray="3 3"
-                                      stroke="rgba(148,163,184,0.16)"
-                                      vertical={false}
-                                    />
-                                    <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#64748b' }} />
-                                    <YAxis tick={{ fontSize: 11, fill: '#64748b' }} />
-                                    <Tooltip
-                                      contentStyle={{
-                                        borderRadius: '14px',
-                                        border: '1px solid rgba(255,255,255,0.16)',
-                                        backgroundColor: 'rgba(11,18,36,0.92)',
-                                        backdropFilter: 'blur(12px)',
-                                        color: '#f8fafc',
-                                        fontSize: '12px',
-                                        direction: 'rtl',
-                                        textAlign: 'right',
-                                      }}
-                                      itemStyle={{ color: '#f8fafc' }}
-                                      labelStyle={{ color: '#94a3b8', marginBottom: 4 }}
-                                      formatter={(value: unknown, name: unknown) => [
-                                        `${toPersianDigits(Number(value).toLocaleString('en-US'))} ${unitLabel}`,
-                                        String(name),
-                                      ]}
-                                    />
-                                    <Area
-                                      type="monotone"
-                                      dataKey="ورودی"
-                                      stroke="#10b981"
-                                      strokeWidth={2.3}
-                                      fill="url(#execInflowCompareGrad)"
-                                      isAnimationActive={chartAnimEnabled}
-                                      animationDuration={420}
-                                      animationEasing="ease-out"
-                                    />
-                                    <Area
-                                      type="monotone"
-                                      dataKey="خروجی"
-                                      stroke="#f43f5e"
-                                      strokeWidth={2.3}
-                                      fill="url(#execOutflowCompareGrad)"
-                                      isAnimationActive={chartAnimEnabled}
-                                      animationDuration={420}
-                                      animationEasing="ease-out"
-                                    />
-                                  </AreaChart>
-                                </ResponsiveContainer>
-                              </div>
-                            </Glass>
                           );
                         }
 
@@ -2598,65 +2243,6 @@ export const DashboardView: React.FC<{
           </DndContext>
           )}
 
-                    <div className="flex items-center gap-3 pt-2" aria-label="گروه تحلیل هوشمند و پایش">
-            <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">تحلیل هوشمند و پایش</h2>
-            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-          </div>
-
-          {/* Options 5 & 8: Glassmorphic Offline 30-Day Cashflow Forecast + Offline Persian Q&A Bento Row */}
-          {isDashboardLoading ? (
-            <OfflineIntelligenceBentoSkeleton />
-          ) : (
-            <OfflineIntelligenceBentoGrid
-              balanceGlowLevel={balanceGlowLevel}
-              itemVariants={bentoMotionVariants.item}
-              unit={unit}
-              startingLiquidityIrr={liquidity}
-              cashIrr={cashBalanceIrr}
-              bankIrr={bankBalanceIrr}
-              netSalesIrr={incomeStatement.netSales}
-              netProfitIrr={incomeStatement.netProfit}
-              isBalanced={balanceSheet.isBalanced}
-              balanceDiffIrr={balanceDiffIrr}
-              totalInventoryValueIrr={totalInventoryValue}
-              cheques={cheques}
-              invoices={invoices}
-              vouchers={vouchers}
-              products={products}
-              parties={parties}
-              partyBalances={partyBalances}
-              trialBalance={trialBalance}
-              employees={employees}
-              assets={assets}
-              costCenters={costCenters}
-              currencies={currencies}
-              exchangeRates={exchangeRates}
-              importDossiers={importDossiers}
-              salesOrders={salesOrders}
-              subcontractJobs={subcontractJobs}
-              pettyCashItems={pettyCashItems}
-              pettyCashCeilingIrr={pettyCashCeilingIrr}
-              bankLoans={bankLoans}
-              installmentPlans={installmentPlans}
-              dyeLots={dyeLots}
-              warehouseSlips={warehouseSlips}
-              auditScore={auditReport.score}
-              auditErrors={auditReport.errorCount}
-              auditWarnings={auditReport.warningCount}
-              connectedPeerCount={localMesh?.connectedPeerCount ?? 0}
-              pendingOutboxCount={localMesh?.pendingOutboxCount ?? 0}
-              onNavigate={onNavigate}
-            />
-          )}
-
-          {/* Zone 2.5: Shamsi Sales & Cheque Maturity Heatmap Calendar */}
-          <motion.div variants={bentoMotionVariants.item} className="apex-bento-motion-item">
-            {isDashboardLoading ? (
-              <DashboardCompactStripSkeleton rows={1} />
-            ) : (
-              <FinancialHeatmapCalendar />
-            )}
-          </motion.div>
         </motion.div>
       )}
 
@@ -2693,26 +2279,145 @@ export const DashboardView: React.FC<{
         />
       )}
 
-      {/* TAB 2: FULL ANALYTICS, FX TICKER, 30-DAY RADAR & RECHARTS SUITE */}
+      {/* TAB 2: FULL ANALYTICS, FINANCIAL RATIOS, 30-DAY RADAR, HEATMAP & RECHARTS SUITE */}
       {activeWorkspaceTab === 'analytics' && (
-        <AnalyticsSuitePanel
-          unit={unit}
-          unitLabel={unitLabel}
-          currencyWord={currencyWord}
-          liquidityRadar={liquidityRadar}
-          cashFlowChartData={cashFlowChartData}
-          expensePieData={expensePieData}
-          pnlBarData={pnlBarData}
-          bankBalancesData={bankBalancesData}
-          recentVouchers={recentVouchers}
-          totalVouchersCount={vouchers.length}
-          onNavigate={onNavigate}
-          onOpenCopilot={onOpenCopilot}
-          onExpandCard={(analyticsCardId) => setExpandedCardId(analyticsCardId)}
-        />
+        <div className="space-y-4">
+          <AnalyticsSuitePanel
+            unit={unit}
+            unitLabel={unitLabel}
+            currencyWord={currencyWord}
+            liquidityRadar={liquidityRadar}
+            cashFlowChartData={cashFlowChartData}
+            expensePieData={expensePieData}
+            pnlBarData={pnlBarData}
+            bankBalancesData={bankBalancesData}
+            recentVouchers={recentVouchers}
+            totalVouchersCount={vouchers.length}
+            onNavigate={onNavigate}
+            onOpenCopilot={onOpenCopilot}
+            onExpandCard={(analyticsCardId) => setExpandedCardId(analyticsCardId)}
+          />
+
+          <div className="flex items-center gap-3 pt-2" aria-label="گروه تحلیل هوشمند و پایش">
+            <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">تحلیل هوشمند و پایش</h2>
+            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+          </div>
+
+          {/* Financial Ratios Strip (relocated from Executive Home to keep main screen light) */}
+          {isDashboardLoading ? (
+            <FinancialRatiosStripSkeleton />
+          ) : (() => {
+            const currentRatio =
+              balanceSheet.totalLiabilities > 0
+                ? balanceSheet.totalAssets / balanceSheet.totalLiabilities
+                : 0;
+            const totalCreditReceivables = invoices
+              .filter((i) => i.status !== 'cancelled' && i.invoiceType === 'sale')
+              .reduce((s, i) => s + Math.max(0, i.creditAmount), 0);
+            const dsoDays =
+              incomeStatement.netSales > 0
+                ? Math.round((totalCreditReceivables / incomeStatement.netSales) * 365)
+                : 0;
+            const grossPct = incomeStatement.grossMarginPct;
+            const netPct = incomeStatement.netMarginPct;
+
+            return (
+              <Glass
+                variant="regular"
+                style={{ borderRadius: 22 }}
+                className="glisse-card-elevate px-4 py-3 grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs overflow-hidden"
+              >
+                <div className="flex flex-col gap-0.5">
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <FinancialRatioTooltip
+                      title="حاشیه سود ناخالص"
+                      valueLabel={`${toPersianDigits(grossPct.toFixed(1))}٪`}
+                      formula="(فروش خالص − بهای تمام‌شده کالا) ÷ فروش خالص × ۱۰۰"
+                      benchmark="معمولاً ۱۵٪ تا ۳۵٪ بسته به صنعت"
+                      interpretation="نشان می‌دهد پس از کسر بهای تمام‌شده کالا، چه درصدی از فروش برای پوشش هزینه‌های عملیاتی و سود باقی می‌ماند."
+                      tone={grossPct >= 15 ? 'healthy' : grossPct > 0 ? 'warning' : 'critical'}
+                    >
+                      <span>حاشیه سود ناخالص</span>
+                    </FinancialRatioTooltip>
+                  </div>
+                  <div className="font-code tabular-nums text-sm font-extrabold text-slate-900 dark:text-white">
+                    {toPersianDigits(grossPct.toFixed(1))}٪
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-0.5">
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <FinancialRatioTooltip
+                      title="حاشیه سود خالص"
+                      valueLabel={`${toPersianDigits(netPct.toFixed(1))}٪`}
+                      formula="سود خالص دوره ÷ فروش خالص × ۱۰۰"
+                      benchmark="بالاتر از ۱۰٪ نشانه سودآوری پایدار است"
+                      interpretation="سهم واقعی سود نهایی کسب‌وکار از هر ۱۰۰ واحد فروش پس از کسر تمامی هزینه‌ها."
+                      tone={netPct >= 10 ? 'healthy' : netPct > 0 ? 'warning' : 'critical'}
+                    >
+                      <span>حاشیه سود خالص</span>
+                    </FinancialRatioTooltip>
+                  </div>
+                  <div
+                    className={`font-code tabular-nums text-sm font-extrabold ${
+                      netPct >= 0
+                        ? 'text-emerald-700 dark:text-emerald-400'
+                        : 'text-rose-700 dark:text-rose-400'
+                    }`}
+                  >
+                    {toPersianDigits(netPct.toFixed(1))}٪
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-0.5">
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <FinancialRatioTooltip
+                      title="نسبت پوشش دارایی به بدهی"
+                      valueLabel={currentRatio > 0 ? `${toPersianDigits(currentRatio.toFixed(2))} برابر` : '—'}
+                      formula="جمع کل دارایی‌ها ÷ جمع کل بدهی‌ها"
+                      benchmark="بالای ۱.۵ برابر نشانه توان بازپرداخت قوی"
+                      interpretation="میزان توانایی شرکت در پوشش تعهدات مالی و بدهی‌ها از محل دارایی‌های موجود را می‌سنجد."
+                      tone={currentRatio >= 1.5 ? 'healthy' : currentRatio >= 1 ? 'warning' : 'critical'}
+                    >
+                      <span>نسبت پوشش دارایی/بدهی</span>
+                    </FinancialRatioTooltip>
+                  </div>
+                  <div className="font-code tabular-nums text-sm font-extrabold text-slate-900 dark:text-white">
+                    {currentRatio > 0 ? `${toPersianDigits(currentRatio.toFixed(2))}×` : '—'}
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-0.5">
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <FinancialRatioTooltip
+                      title="دوره وصول مطالبات (DSO)"
+                      valueLabel={`${toPersianDigits(dsoDays)} روز`}
+                      formula="(مانده مطالبات فروش نسیه ÷ فروش خالص) × ۳۶۵"
+                      benchmark="کمتر از ۴۵ روز مطلوب است"
+                      interpretation="میانگین تعداد روزهایی که طول می‌کشد فاکتورهای فروش نسیه به وجه نقد تبدیل شوند."
+                      tone={dsoDays <= 45 ? 'healthy' : dsoDays <= 75 ? 'warning' : 'critical'}
+                    >
+                      <span>دوره وصول مطالبات (DSO)</span>
+                    </FinancialRatioTooltip>
+                  </div>
+                  <div className="font-code tabular-nums text-sm font-extrabold text-slate-900 dark:text-white">
+                    {toPersianDigits(dsoDays)} روز
+                  </div>
+                </div>
+              </Glass>
+            );
+          })()}
+
+          {/* Shamsi Sales & Cheque Maturity Heatmap Calendar */}
+          {isDashboardLoading ? (
+            <DashboardCompactStripSkeleton rows={1} />
+          ) : (
+            <FinancialHeatmapCalendar />
+          )}
+        </div>
       )}
 
-      {/* TAB 3: HOLOO 9.6 QUICK OPERATIONS (FAST MOD / CLASSIC / FAVORITES) */}
+      {/* TAB 3: QUICK OPERATIONS (FAST MOD / CLASSIC / FAVORITES) */}
       {activeWorkspaceTab === 'operations' && (
         <HolooOperationsPanel
           viewMode={viewMode}
@@ -2741,23 +2446,6 @@ export const DashboardView: React.FC<{
         </div>
       )}
       </AnimatedTabPanel>
-      {/* Financial Voice Search Dialog (Persian Web Speech API + Instant Local Fuzzy Financial Engine) */}
-      <FinancialVoiceSearchPanel
-        open={voiceSearchOpen}
-        onClose={() => {
-          setVoiceSearchOpen(false);
-          setVoiceAutoStart(false);
-        }}
-        query={voiceQuery}
-        onQueryChange={setVoiceQuery}
-        dataset={voiceDataset}
-        onNavigate={onNavigate}
-        onApplyDashboardFilter={(filterText) => {
-          setQuickSearch(filterText);
-          setActiveWorkspaceTab('executive');
-        }}
-        autoStartListening={voiceAutoStart}
-      />
       {/* Full-Size / Fullscreen Dashboard Card Expand Modal */}
       <DashboardCardExpandModal
         cardId={expandedCardId}
