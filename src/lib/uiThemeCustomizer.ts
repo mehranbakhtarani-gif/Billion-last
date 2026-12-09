@@ -38,7 +38,7 @@ export const DEFAULT_UI_THEME: UiThemeConfig = {
 export const UI_THEME_PRESETS: UiThemePreset[] = [
   {
     id: 'apex-indigo',
-    name: 'نیلی کلاسیک Apex',
+    name: 'نیلی کلاسیک Billion.co',
     description: 'پالت پیش‌فرض حسابداری شرکتی با تمرکز بالا',
     primaryColor: '#6366F1',
     secondaryAccent: '#10B981',

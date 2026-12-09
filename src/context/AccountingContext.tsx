@@ -954,7 +954,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       const acc = accounts.find((a) => a.id === accountId);
       if (!acc) return false;
       if (acc.isSystem) {
-        showToast('حساب‌های سیستمی استاندارد هلو قابل حذف نیستند (فقط قابل ویرایش عنوان هستند).');
+        showToast('حساب‌های سیستمی استاندارد قابل حذف نیستند (فقط قابل ویرایش عنوان هستند).');
         return false;
       }
       const hasLines = vouchers.some((v) => v.lines.some((l) => l.accountCode === acc.code));
@@ -4167,7 +4167,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
               entity: 'account',
               sourceIndex: 0,
               severity: 'error',
-              message: 'عدم دسترسی (RBAC) برای اجرای مهاجرت هلو ۲.۰.۳.',
+              message: 'عدم دسترسی (RBAC) برای اجرای مهاجرت نسخه ۲.۰.۳.',
             },
           ],
           warnings: [],
@@ -4214,7 +4214,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
       if (!result.canCommit) {
         showToast(
-          `مهاجرت از هلو ۲.۰.۳ به دلیل ${result.errors.length} خطای ساختاری یا عدم توازن متوقف شد.`,
+          `مهاجرت از نسخه ۲.۰.۳ به دلیل ${result.errors.length} خطای ساختاری یا عدم توازن متوقف شد.`,
           'error'
         );
         return result;
@@ -4234,7 +4234,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       }
 
       logActivity(
-        'مهاجرت از هلو ۲.۰.۳',
+        'مهاجرت از نسخه ۲.۰.۳',
         'اجرای موفق مهاجرت افزایشی و مقاوم در برابر تکرار',
         `حساب جدید: ${result.newlyAdded.accounts.length} · شخص جدید: ${result.newlyAdded.parties.length} · کالا جدید: ${result.newlyAdded.products.length} · سند جدید: ${result.newlyAdded.vouchers.length}`,
         {
@@ -4255,7 +4255,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       );
 
       showToast(
-        `مهاجرت از هلو ۲.۰.۳ با پشتیبان پیش‌ازانتقال تکمیل شد (${result.newlyAdded.vouchers.length} سند، ${result.newlyAdded.products.length} کالا، ${result.newlyAdded.parties.length} شخص جدید).`,
+        `مهاجرت از نسخه ۲.۰.۳ با پشتیبان پیش‌ازانتقال تکمیل شد (${result.newlyAdded.vouchers.length} سند، ${result.newlyAdded.products.length} کالا، ${result.newlyAdded.parties.length} شخص جدید).`,
         'success'
       );
       return result;

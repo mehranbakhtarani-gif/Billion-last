@@ -1343,5 +1343,5 @@ export function buildEntityTemplateWorkbook(entity: UniversalImportEntity): XLSX
 
 export function downloadEntityExcelTemplate(entity: UniversalImportEntity): void {
   const wb = buildEntityTemplateWorkbook(entity);
-  XLSX.writeFile(wb, `holoo-billion-template-${entity}.xlsx`);
+  XLSX.writeFile(wb, `billion-template-${entity}.xlsx`);
 }

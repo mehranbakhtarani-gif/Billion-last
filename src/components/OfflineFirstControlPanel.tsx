@@ -164,7 +164,7 @@ export const OfflineFirstControlPanel: React.FC<{
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `holoo-apex-encrypted-backup-${new Date().toISOString().slice(0, 10)}.holoo-enc.json`;
+      a.download = `billion-encrypted-backup-${new Date().toISOString().slice(0, 10)}.billion-enc.json`;
       a.click();
       URL.revokeObjectURL(url);
       setBackupPassphrase('');
@@ -423,7 +423,7 @@ export const OfflineFirstControlPanel: React.FC<{
             <input
               ref={encryptedFileRef}
               type="file"
-              accept=".json,.holoo-enc.json"
+              accept=".json,.billion-enc.json,.holoo-enc.json"
               onChange={(e) => void handleImportEncryptedBackup(e)}
               className="hidden"
             />

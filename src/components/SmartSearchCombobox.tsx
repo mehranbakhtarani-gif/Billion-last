@@ -336,7 +336,7 @@ export const SmartSearchCombobox: React.FC<SmartSearchComboboxProps> = ({
             </ul>
           )}
           <div className="px-3 py-1.5 bg-slate-50 dark:bg-slate-950 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-400 flex items-center justify-between gap-2 shrink-0">
-            <span className="truncate">جستجوی فازی هلو (اعداد فارسی/انگلیسی، نیم‌فاصله و تطابق املایی)</span>
+            <span className="truncate">جستجوی فازی هوشمند (اعداد فارسی/انگلیسی، نیم‌فاصله و تطابق املایی)</span>
             <span className="font-code shrink-0">↑ ↓ Enter</span>
           </div>
         </div>

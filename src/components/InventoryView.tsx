@@ -1117,7 +1117,7 @@ export const InventoryView: React.FC<{ initialIntent?: string; clearIntent?: () 
               <span className="font-bold text-sm">
                 {editingProduct
                   ? `ویرایش کارت کالا — ${editingProduct.sku}`
-                  : 'فرم معرفی کالا و انبار — هلو اپکس ۹.۶'}
+                  : 'فرم معرفی کالا و انبار — Billion.co'}
               </span>
             </div>
             <button
@@ -1289,7 +1289,7 @@ export const InventoryView: React.FC<{ initialIntent?: string; clearIntent?: () 
             {formTab === 'units' && (
               <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
                 <div className="font-semibold text-slate-800 dark:text-slate-200">
-                  تنظیمات چندواحدی هلو ۹.۶ (تبدیل خودکار کارتن/عدل ↔ کیلوگرم باسکول ↔ بوبین/دوک)
+                  تنظیمات چندواحدی کالا (تبدیل خودکار کارتن/عدل ↔ کیلوگرم باسکول ↔ بوبین/دوک)
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
                   <div>
@@ -1365,7 +1365,7 @@ export const InventoryView: React.FC<{ initialIntent?: string; clearIntent?: () 
                 <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg bg-teal-50/60 dark:bg-teal-950/30 border border-teal-200/80 dark:border-teal-900">
                   <div className="flex items-center gap-1.5 font-semibold text-teal-900 dark:text-teal-200">
                     <Calculator className="w-4 h-4 text-teal-600" />
-                    <span>ماشین‌حساب هوشمند قیمت‌گذاری ۴ سطحی هلو ۹.۶:</span>
+                    <span>ماشین‌حساب هوشمند قیمت‌گذاری ۴ سطحی:</span>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
                     {[12, 18, 22, 28].map((pct) => (
@@ -1526,7 +1526,7 @@ export const InventoryView: React.FC<{ initialIntent?: string; clearIntent?: () 
                   type="submit"
                   className="px-5 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg"
                 >
-                  {editingProduct ? 'ذخیره تغییرات کالا' : 'ثبت کالا در انبار (هلو ۹.۶)'}
+                  {editingProduct ? 'ذخیره تغییرات کالا' : 'ثبت کالا در انبار'}
                 </button>
               </div>
             </div>
@@ -2325,7 +2325,7 @@ export const InventoryView: React.FC<{ initialIntent?: string; clearIntent?: () 
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                      کاردکس ریالی و تعدادی (میانگین موزون هلو)
+                      کاردکس ریالی و تعدادی (میانگین موزون)
                     </div>
                     <button
                       type="button"
@@ -2333,7 +2333,7 @@ export const InventoryView: React.FC<{ initialIntent?: string; clearIntent?: () 
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-teal-700 hover:bg-teal-800 text-white"
                     >
                       <Maximize2 className="w-3 h-3" />
-                      <span>جدول ۴بخشی هلو</span>
+                      <span>جدول ۴بخشی کاردکس</span>
                     </button>
                   </div>
                   {kardexRows.length === 0 ? (
@@ -2476,7 +2476,7 @@ export const InventoryView: React.FC<{ initialIntent?: string; clearIntent?: () 
             <div className="px-5 py-4 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  کاردکس ۴بخشی تعدادی و ریالی کالا (میانگین موزون هلو) — {selectedProduct.name}
+                  کاردکس ۴بخشی تعدادی و ریالی کالا (میانگین موزون) — {selectedProduct.name}
                 </h3>
                 <p className="text-[11px] text-slate-500 mt-0.5">
                   کد {selectedProduct.sku} · انبار: {selectedProduct.warehouse} · واحد: {selectedProduct.unit}
@@ -2488,7 +2488,7 @@ export const InventoryView: React.FC<{ initialIntent?: string; clearIntent?: () 
                   type="button"
                   onClick={() => {
                     exportToCsv(
-                      `holoo-kardex-${selectedProduct.sku}.csv`,
+                      `billion-kardex-${selectedProduct.sku}.csv`,
                       [
                         'تاریخ',
                         'شماره سند/فاکتور',
@@ -2628,7 +2628,7 @@ export const InventoryView: React.FC<{ initialIntent?: string; clearIntent?: () 
               <div className="flex items-center gap-2">
                 <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  ورود گروهی کالا از فایل اکسل / CSV (هلو اپکس ۹.۶)
+                  ورود گروهی کالا از فایل اکسل / CSV
                 </h3>
               </div>
               <button type="button" onClick={() => setShowImportModal(false)}>
@@ -2766,7 +2766,7 @@ export const InventoryView: React.FC<{ initialIntent?: string; clearIntent?: () 
               <div className="flex items-center gap-2">
                 <Barcode className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  طراحی و چاپ لیبل بارکد کارتن/بوبین — هلو اپکس ۹.۶
+                  طراحی و چاپ لیبل بارکد کارتن/بوبین
                 </h3>
               </div>
               <div className="flex items-center gap-2">

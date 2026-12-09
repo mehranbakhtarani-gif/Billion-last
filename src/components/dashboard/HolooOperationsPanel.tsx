@@ -75,7 +75,7 @@ export const HolooOperationsPanel: React.FC<HolooOperationsPanelProps> = ({
         <div
           className="flex flex-wrap items-center gap-1"
           role="tablist"
-          aria-label="نماهای عملیاتی هلو اپکس ۹.۶"
+          aria-label="نماهای عملیاتی سریع"
         >
           {VIEW_MODE_TABS.map((tab) => {
             const Icon = tab.icon;
@@ -153,7 +153,7 @@ export const HolooOperationsPanel: React.FC<HolooOperationsPanelProps> = ({
       {/* Classic 6-Category Directory or Quick Operations Tiles */}
       {viewMode === 'classic' ? (
         <section
-          aria-label="ماژول‌های کلاسیک هلو اپکس ۹.۶"
+          aria-label="ماژول‌های عملیاتی حسابداری"
           className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"
         >
           {classicCategories.map((cat) => {
@@ -193,7 +193,7 @@ export const HolooOperationsPanel: React.FC<HolooOperationsPanelProps> = ({
                   ? `عملیات پرکاربرد شخصی‌سازی‌شده (${toPersianDigits(visibleQuickOperations.length)} مورد)`
                   : viewMode === 'fast'
                     ? 'میز کار سریع روزانه (Fast Mod ۹.۶)'
-                    : 'دسترسی سریع عملیات روزانه هلو اپکس ۹.۶'}
+                    : 'دسترسی سریع عملیات روزانه'}
               </h2>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                 با کلیک روی آیکون ستاره کنار هر کارت، آن عملیات را به تب «پرکاربردها» پین یا حذف کنید.

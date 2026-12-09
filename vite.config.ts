@@ -64,8 +64,17 @@ export default defineConfig(() => {
         },
         workbox: {
           cleanupOutdatedCaches: true,
+          clientsClaim: true,
+          navigationPreload: false,
           maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,webp,svg,woff,woff2,json}'],
+          globIgnores: [
+            'assets/aistudio/**',
+            '**/*-inspector.html',
+            '**/*-audit.html',
+            '**/baseline-diagnostics*.html',
+          ],
+          ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^v$/, /^_recover$/],
           navigateFallback: 'index.html',
           navigateFallbackDenylist: [/^\/api\//],
           runtimeCaching: [

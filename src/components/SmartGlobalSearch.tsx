@@ -414,7 +414,7 @@ export const SmartGlobalSearchModal: React.FC<{
                   <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center justify-between">
                     <span>
                       {category === 'menu'
-                        ? `همه ${toPersianDigits(totalMenuCount)} گزینه منوی درختی هلو`
+                        ? `همه ${toPersianDigits(totalMenuCount)} گزینه منوی درختی سیستم`
                         : 'دسترسی سریع به منوها و داده‌ها (برای جستجوی سراسری تایپ کنید)'}
                     </span>
                     {category !== 'menu' && (
@@ -523,7 +523,7 @@ export const SmartGlobalSearchModal: React.FC<{
               <span className="inline-flex items-center gap-1.5 truncate">
                 <Command className="w-3.5 h-3.5 shrink-0" />
                 <span>
-                  ایندکس زنده {toPersianDigits(totalMenuCount)} منوی درختی هلو + اسناد، فاکتورها، حساب‌ها، کالاها و چک‌ها
+                  ایندکس زنده {toPersianDigits(totalMenuCount)} منوی درختی سیستم + اسناد، فاکتورها، حساب‌ها، کالاها و چک‌ها
                 </span>
               </span>
               <span className="font-code whitespace-nowrap shrink-0">↑ ↓ Enter · Esc</span>

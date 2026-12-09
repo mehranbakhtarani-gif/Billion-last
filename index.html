@@ -2,16 +2,16 @@
 <html lang="fa" dir="rtl" class="dark" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Holo Accounting • Billion.co — سامانه جامع حسابداری و مدیریت مالی</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-visual" />
+    <title>Billion.co — سامانه جامع حسابداری و مدیریت مالی</title>
     <meta
       name="description"
-      content="Holo Accounting (Billion.co) — سامانه جامع حسابداری و مدیریت مالی آفلاین-اول (PWA)، اسناد دوبل، فاکتور رسمی، انبارداری، خزانه‌داری و همگام‌سازی مستقیم P2P بین ۳ دستگاه."
+      content="Billion.co — سامانه جامع حسابداری و مدیریت مالی آفلاین-اول (PWA)، اسناد دوبل، فاکتور رسمی، انبارداری، خزانه‌داری و همگام‌سازی مستقیم P2P بین ۳ دستگاه."
     />
-    <meta property="og:title" content="Holo Accounting • Billion.co — سامانه جامع حسابداری و مدیریت مالی" />
+    <meta property="og:title" content="Billion.co — سامانه جامع حسابداری و مدیریت مالی" />
     <meta
       property="og:description"
-      content="سامانه جامع حسابداری و مدیریت مالی Holo Accounting (Billion.co) برای وب، موبایل و دسکتاپ."
+      content="سامانه جامع حسابداری و مدیریت مالی Billion.co برای وب، موبایل و دسکتاپ."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -67,7 +67,7 @@
         box-shadow: 0 0 80px rgba(0, 224, 180, .08), inset 0 0 70px rgba(0, 224, 180, .04);
         opacity: 0;
         transform: scale(.55);
-        animation: billion-aura-in 3700ms cubic-bezier(.16,1,.3,1) both;
+        animation: billion-aura-in 1850ms cubic-bezier(.16,1,.3,1) both;
         pointer-events: none;
       }
       #billion-splash.is-leaving {
@@ -94,7 +94,7 @@
         filter: blur(1px);
         opacity: 0;
         transform: translateX(-70px) scaleX(.2);
-        animation: billion-trail 3700ms ease-out both;
+        animation: billion-trail 1850ms ease-out both;
         pointer-events: none;
       }
       #billion-splash .billion-orbit {
@@ -106,7 +106,7 @@
         border-radius: 50%;
         opacity: 0;
         transform: rotate(-17deg) scale(.7);
-        animation: billion-orbit 3700ms ease-out both;
+        animation: billion-orbit 1850ms ease-out both;
         pointer-events: none;
       }
       #billion-splash .billion-lockup {
@@ -118,7 +118,7 @@
         max-width: 100%;
         opacity: 0;
         transform: translateX(-75px) scale(.86);
-        animation: billion-lockup-in 3700ms cubic-bezier(.16,1,.3,1) both;
+        animation: billion-lockup-in 1850ms cubic-bezier(.16,1,.3,1) both;
         will-change: transform, opacity;
       }
       #billion-splash .billion-mark {
@@ -148,7 +148,7 @@
         width: 45%;
         background: linear-gradient(90deg, transparent, rgba(255,255,255,.62), transparent);
         transform: rotate(25deg);
-        animation: billion-mark-shine 3700ms ease-in-out both;
+        animation: billion-mark-shine 1850ms ease-in-out both;
       }
       #billion-splash .billion-wordmark {
         direction: ltr;
@@ -187,38 +187,38 @@
         font-size: 10px;
         letter-spacing: 4px;
         opacity: 0;
-        animation: billion-caption-in 3700ms ease both;
+        animation: billion-caption-in 1850ms ease both;
         pointer-events: none;
       }
       @keyframes billion-lockup-in {
-        0%, 13% { opacity: 0; transform: translateX(-75px) scale(.86); }
-        40% { opacity: 1; transform: translateX(-8px) scale(1.04); }
-        57%, 100% { opacity: 1; transform: translateX(0) scale(1); }
+        0% { opacity: .25; transform: translateX(-28px) scale(.94); }
+        42% { opacity: 1; transform: translateX(-3px) scale(1.02); }
+        64%, 100% { opacity: 1; transform: translateX(0) scale(1); }
       }
       @keyframes billion-letter-in {
         to { opacity: 1; transform: translateX(0); }
       }
       @keyframes billion-mark-shine {
-        0%, 35% { left: -80%; }
-        67%, 100% { left: 150%; }
+        0%, 25% { left: -80%; }
+        70%, 100% { left: 150%; }
       }
       @keyframes billion-trail {
-        0%, 12% { opacity: 0; transform: translateX(-70px) scaleX(.2); }
-        36% { opacity: 1; transform: translateX(45px) scaleX(1.2); }
-        58%, 100% { opacity: 0; transform: translateX(110px) scaleX(.5); }
+        0% { opacity: 0; transform: translateX(-60px) scaleX(.2); }
+        35% { opacity: 1; transform: translateX(35px) scaleX(1.15); }
+        65%, 100% { opacity: 0; transform: translateX(100px) scaleX(.5); }
       }
       @keyframes billion-orbit {
-        0%, 35% { opacity: 0; transform: rotate(-17deg) scale(.7); }
-        65% { opacity: .8; transform: rotate(0) scale(1); }
+        0%, 20% { opacity: 0; transform: rotate(-17deg) scale(.78); }
+        60% { opacity: .8; transform: rotate(0) scale(1); }
         100% { opacity: .35; transform: rotate(0) scale(1); }
       }
       @keyframes billion-aura-in {
-        0%, 15% { opacity: 0; transform: scale(.4); }
-        48% { opacity: .65; transform: scale(1.3); }
+        0% { opacity: .15; transform: scale(.65); }
+        50% { opacity: .65; transform: scale(1.22); }
         100% { opacity: .25; transform: scale(1); }
       }
       @keyframes billion-caption-in {
-        0%, 65% { opacity: 0; letter-spacing: 8px; }
+        0%, 45% { opacity: 0; letter-spacing: 6px; }
         100% { opacity: 1; letter-spacing: 4px; }
       }
       @media (max-width: 360px) {
@@ -267,7 +267,7 @@
         <div class="billion-lockup">
           <div class="billion-mark" aria-hidden="true">B</div>
           <div class="billion-wordmark" aria-label="Billion.co">
-            <span class="letter" style="animation-delay:1.65s">B</span><span class="letter" style="animation-delay:1.73s">i</span><span class="letter" style="animation-delay:1.81s">l</span><span class="letter" style="animation-delay:1.89s">l</span><span class="letter" style="animation-delay:1.97s">i</span><span class="letter" style="animation-delay:2.05s">o</span><span class="letter" style="animation-delay:2.13s">n</span><span class="letter co" style="animation-delay:2.21s">.</span><span class="letter co" style="animation-delay:2.29s">c</span><span class="letter co" style="animation-delay:2.37s">o</span>
+            <span class="letter" style="animation-delay:.35s">B</span><span class="letter" style="animation-delay:.42s">i</span><span class="letter" style="animation-delay:.49s">l</span><span class="letter" style="animation-delay:.56s">l</span><span class="letter" style="animation-delay:.63s">i</span><span class="letter" style="animation-delay:.70s">o</span><span class="letter" style="animation-delay:.77s">n</span><span class="letter co" style="animation-delay:.84s">.</span><span class="letter co" style="animation-delay:.91s">c</span><span class="letter co" style="animation-delay:.98s">o</span>
           </div>
         </div>
       </div>
@@ -277,23 +277,85 @@
     <script>
       (() => {
         const splash = document.getElementById('billion-splash');
-        if (!splash) return;
         const startedAt = Date.now();
         let dismissed = false;
+        let appReady = false;
+        let recoveryStarted = false;
+
+        const removeSplashImmediate = () => {
+          if (!splash || !splash.parentNode) return;
+          splash.classList.add('is-leaving');
+          window.setTimeout(() => {
+            if (splash.parentNode) splash.remove();
+            document.dispatchEvent(new Event('billion:splash-hidden'));
+          }, 360);
+        };
+
         const dismiss = () => {
           if (dismissed) return;
           dismissed = true;
-          const remaining = Math.max(0, 3700 - (Date.now() - startedAt));
-          window.setTimeout(() => {
-            splash.classList.add('is-leaving');
-            window.setTimeout(() => {
-              splash.remove();
-              document.dispatchEvent(new Event('billion:splash-hidden'));
-            }, 450);
-          }, remaining);
+          const remaining = Math.max(0, 1750 - (Date.now() - startedAt));
+          window.setTimeout(removeSplashImmediate, remaining);
         };
-        document.addEventListener('billion:app-ready', dismiss, { once: true });
-        window.setTimeout(dismiss, 6500);
+
+        const recoverFromStalledBoot = async () => {
+          if (appReady || recoveryStarted) return;
+          const guardKey = 'billion_pwa_boot_recovery_ts';
+          try {
+            const lastTs = Number(window.sessionStorage.getItem(guardKey) || '0');
+            if (Date.now() - lastTs < 60000) return;
+            window.sessionStorage.setItem(guardKey, String(Date.now()));
+          } catch {}
+          recoveryStarted = true;
+          try {
+            if ('serviceWorker' in navigator) {
+              const regs = await navigator.serviceWorker.getRegistrations();
+              await Promise.all(regs.map((r) => r.unregister().catch(() => {})));
+            }
+            if ('caches' in window) {
+              const keys = await caches.keys();
+              await Promise.all(keys.map((k) => caches.delete(k).catch(() => {})));
+            }
+          } catch {}
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.set('_recover', String(Date.now()));
+            window.location.replace(url.toString());
+          } catch {
+            window.location.reload();
+          }
+        };
+
+        document.addEventListener('billion:app-ready', () => {
+          appReady = true;
+          try {
+            window.sessionStorage.removeItem('billion_pwa_boot_recovery_ts');
+          } catch {}
+          dismiss();
+        }, { once: true });
+
+        window.addEventListener('vite:preloadError', (ev) => {
+          ev.preventDefault();
+          void recoverFromStalledBoot();
+        });
+
+        window.addEventListener('pageshow', (ev) => {
+          if (ev.persisted && splash && splash.parentNode) {
+            dismissed = true;
+            removeSplashImmediate();
+          }
+        });
+
+        // Never allow splash to linger past 4.2s
+        window.setTimeout(dismiss, 4200);
+
+        // If React hasn't booted within 7.5s (e.g. corrupt/stale SW cache pointing to deleted chunk), self-heal once
+        window.setTimeout(() => {
+          const rootEl = document.getElementById('root');
+          if (!appReady && rootEl && rootEl.childElementCount === 0) {
+            void recoverFromStalledBoot();
+          }
+        }, 7500);
       })();
     </script>
     <script type="module" src="/src/main.tsx"></script>

@@ -815,7 +815,7 @@ export async function runFullSystemHealthCheck(
   let smartExecutiveSummary = '';
   if (errorCount === 0 && warningCount === 0) {
     smartExecutiveSummary =
-      'تمامی زیرسیستم‌های هلو شرکتی Apex 9.6 شامل هسته محاسباتی، اسناد دوبل، ترازنامه، حسابرسی ۵ محوره، انبار، خزانه و زیرساخت آفلاین در وضعیت کاملاً سالم و عملیاتی هستند.';
+      'تمامی زیرسیستم‌های Billion.co شامل هسته محاسباتی، اسناد دوبل، ترازنامه، حسابرسی ۵ محوره، انبار، خزانه و زیرساخت آفلاین در وضعیت کاملاً سالم و عملیاتی هستند.';
   } else if (errorCount > 0) {
     const errTitles = checks
       .filter((c) => c.status === 'error')

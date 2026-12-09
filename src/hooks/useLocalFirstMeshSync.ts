@@ -947,7 +947,7 @@ export function useLocalFirstMeshSync() {
       setLocalFolderStatus({
         supported: true,
         configured: true,
-        folderName: res.folderName || res.handle.name || 'Holoo_Data',
+        folderName: res.folderName || res.handle.name || 'Billion_Data',
         permission: 'granted',
         lastMirroredAt: writeRes.mirroredAt || new Date().toISOString(),
         lastDailySnapshotFile: writeRes.dailySnapshotFile || null,
@@ -1056,7 +1056,7 @@ export function useLocalFirstMeshSync() {
       setLocalFolderStatus((prev) => ({
         ...prev,
         configured: true,
-        folderName: picked.folderName || handle!.name || 'Holoo_Data',
+        folderName: picked.folderName || handle!.name || 'Billion_Data',
         permission: 'granted',
         fallbackMode: false,
       }));

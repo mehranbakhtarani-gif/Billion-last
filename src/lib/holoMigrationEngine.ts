@@ -149,8 +149,8 @@ export function detectHolo203Schema(payload: Holo203SourcePayload): string {
   const ver = payload.sourceVersion || '2.0.3';
   const hasLegacySplit = Array.isArray(payload.customers) || Array.isArray(payload.vendors);
   return hasLegacySplit
-    ? `Holo ${ver} (Legacy Split Customer/Vendor Tables)`
-    : `Holo ${ver} (Unified Accounting Export)`;
+    ? `نسخه ${ver} (جداول تفکیک‌شده مشتریان و تامین‌کنندگان)`
+    : `نسخه ${ver} (خروجی یکپارچه حسابداری)`;
 }
 
 /**
@@ -163,11 +163,11 @@ export function parseHolo203Json(rawJson: string): { ok: true; payload: Holo203S
       return value;
     });
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      return { ok: false, error: 'ساختار فایل ورودی هلو ۲.۰.۳ باید یک شیء JSON معتبر باشد.' };
+      return { ok: false, error: 'ساختار فایل ورودی نسخه ۲.۰.۳ باید یک شیء JSON معتبر باشد.' };
     }
     return { ok: true, payload: parsed as Holo203SourcePayload };
   } catch {
-    return { ok: false, error: 'فایل JSON قابل تجزیه نیست؛ لطفاً صحت ساختار فایل خروجی هلو را بررسی کنید.' };
+    return { ok: false, error: 'فایل JSON قابل تجزیه نیست؛ لطفاً صحت ساختار فایل خروجی را بررسی کنید.' };
   }
 }
 
@@ -375,7 +375,7 @@ export function runHolo203Migration(params: {
       ownerId,
       sku,
       name,
-      category: pickStr(raw, ['category', 'GroupName'], 'کالاهای مهاجرت‌شده هلو ۲.۰.۳'),
+      category: pickStr(raw, ['category', 'GroupName'], 'کالاهای مهاجرت‌شده نسخه ۲.۰.۳'),
       warehouse,
       unit: pickStr(raw, ['unit', 'UnitName'], 'کیلوگرم'),
       buyPrice,
@@ -419,7 +419,7 @@ export function runHolo203Migration(params: {
   srcVouchers.forEach((raw, idx) => {
     const sourceNum = pickStr(raw, ['voucherNumber', 'SanadNo', 'id'], String(idx + 1));
     const date = pickStr(raw, ['date', 'SanadDate'], `${source.fiscalYear || defaultFiscalYear}/01/01`);
-    const desc = pickStr(raw, ['description', 'SanadDesc'], `سند مهاجرت‌شده هلو ۲.۰.۳ #${sourceNum}`);
+    const desc = pickStr(raw, ['description', 'SanadDesc'], `سند مهاجرت‌شده نسخه ۲.۰.۳ #${sourceNum}`);
     const rawLines = Array.isArray(raw.lines) ? (raw.lines as Array<Record<string, unknown>>) : [];
 
     if (!isValidShamsiDate(date)) {

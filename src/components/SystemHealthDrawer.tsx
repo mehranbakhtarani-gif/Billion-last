@@ -223,7 +223,7 @@ export const SystemHealthDrawer: React.FC<SystemHealthDrawerProps> = ({
   const handleExportReport = () => {
     if (!report) return;
     exportToCsv(
-      `holoo-apex-system-health-${profile.fiscalYear}.csv`,
+      `billion-system-health-${profile.fiscalYear}.csv`,
       ['زیرسیستم', 'عنوان بررسی', 'وضعیت', 'شاخص', 'شرح نتیجه'],
       report.checks.map((c) => [
         HEALTH_DOMAIN_LABELS[c.domain],
@@ -269,7 +269,7 @@ export const SystemHealthDrawer: React.FC<SystemHealthDrawerProps> = ({
             </div>
             <div className="min-w-0">
               <h2 className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                مرکز هوشمند سلامت سیستم و آمادگی آفلاین هلو Apex 9.6
+                مرکز هوشمند سلامت سیستم و آمادگی آفلاین Billion.co
               </h2>
               <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                 <span className="font-code tabular-nums">

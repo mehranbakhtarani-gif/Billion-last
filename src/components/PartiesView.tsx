@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   CalendarClock,
   Columns2,
@@ -292,6 +293,14 @@ export const PartiesView: React.FC<{ initialIntent?: string; clearIntent?: () =>
     fallbackViewportHeight: 580,
   });
 
+  useEffect(() => {
+    if (!statementParty) return;
+    document.documentElement.dataset.invoicePrintActive = 'true';
+    return () => {
+      delete document.documentElement.dataset.invoicePrintActive;
+    };
+  }, [statementParty]);
+
   const statementEntries = useMemo(
     () => (statementParty ? computePartyLedger(statementParty.id, vouchers, includeCheques) : []),
     [statementParty, vouchers, includeCheques]
@@ -392,7 +401,7 @@ export const PartiesView: React.FC<{ initialIntent?: string; clearIntent?: () =>
           <button
             onClick={() =>
               exportToCsv(
-                'holoo-parties.csv',
+                'billion-parties.csv',
                 [
                   'کد',
                   'نام طرف‌حساب',
@@ -577,7 +586,7 @@ export const PartiesView: React.FC<{ initialIntent?: string; clearIntent?: () =>
             {(partyType === 'customer' || partyType === 'both') && (
               <>
                 <div className="md:col-span-2">
-                  <label className="block text-slate-500 mb-1">تیپ قیمتی مشتری (هلو)</label>
+                  <label className="block text-slate-500 mb-1">تیپ قیمتی مشتری</label>
                   <select
                     value={pricingTier}
                     onChange={(e) => {
@@ -1228,8 +1237,8 @@ export const PartiesView: React.FC<{ initialIntent?: string; clearIntent?: () =>
       </TableFocusWrapper>
 
       {/* Printable Party Subsidiary Ledger Statement Modal */}
-      {statementParty && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 sm:p-4 overflow-y-auto">
+      {statementParty && typeof document !== 'undefined' && createPortal(
+        <div dir="rtl" className="apex-invoice-print-portal fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/60 p-3 sm:p-4 overflow-y-auto">
           <div className="w-full max-w-4xl max-h-[90dvh] overflow-y-auto rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 space-y-5 print-container">
             <div className="flex items-start justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
               <div>
@@ -1385,7 +1394,8 @@ export const PartiesView: React.FC<{ initialIntent?: string; clearIntent?: () =>
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {consolidatedPartyId !== null && (

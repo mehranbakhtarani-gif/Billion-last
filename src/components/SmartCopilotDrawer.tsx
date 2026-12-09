@@ -787,7 +787,7 @@ export const SmartCopilotDrawer: React.FC<{
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <h2 className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                    دستیار هوشمند محلی هلو Apex
+                    دستیار هوشمند محلی Billion.co
                   </h2>
                   {activeModuleLabel && (
                     <span className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold shrink-0">

@@ -519,7 +519,7 @@ export const UniversalExcelImportModal: React.FC<UniversalExcelImportModalProps>
     >
       <div className="space-y-4 text-xs">
         <p className="text-[11px] text-slate-500 dark:text-slate-400">
-          انتقال یکپارچه اطلاعات از هلو، سپیدار، همکاران سیستم یا هر فایل اکسل با نگاشت هوشمند ستون‌ها
+          انتقال یکپارچه اطلاعات از نرم‌افزارهای حسابداری یا هر فایل اکسل با نگاشت هوشمند ستون‌ها
         </p>
 
         {/* Stepper + Live Glisse Progress */}

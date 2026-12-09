@@ -148,6 +148,16 @@
     min-height: 100dvh;
   }
 
+  @media screen {
+    html,
+    body,
+    #root {
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+  }
+
   /* Global unified styling for all select dropdowns across the application */
   select {
     @apply px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500/40 cursor-pointer;
@@ -1697,6 +1707,12 @@ html[data-reduce-motion="on"] .apex-shimmer::after {
 
 /* Print styles for official invoices, vouchers, and financial reports */
 @media print {
+  html,
+  body {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
   .no-print {
     display: none !important;
   }
@@ -1711,11 +1727,23 @@ html[data-reduce-motion="on"] .apex-shimmer::after {
     border: none !important;
     margin: 0 !important;
     padding: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
   }
 
   /* Isolated Print Preview Modal mode: hides background app shell & renders only selected sheets */
-  html[data-print-preview-active="true"] #root {
+  html[data-print-preview-active="true"] #root,
+  html[data-invoice-print-active="true"] #root {
     display: none !important;
+  }
+  html[data-invoice-print-active="true"] .apex-invoice-print-portal {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+    height: auto !important;
+    padding: 0 !important;
   }
   html[data-print-preview-active="true"] .apex-print-preview-portal {
     position: static !important;
@@ -1733,8 +1761,10 @@ html[data-reduce-motion="on"] .apex-shimmer::after {
   }
   html[data-print-preview-active="true"] .apex-print-sheets-wrap {
     transform: none !important;
+    zoom: 1 !important;
     display: block !important;
     gap: 0 !important;
+    width: 100% !important;
   }
   html[data-print-preview-active="true"] .apex-print-sheet {
     width: 100% !important;
@@ -1843,10 +1873,14 @@ html[data-reduce-motion="on"] .apex-shimmer::after {
 }
 
 
-/* Scope the mobile bottom navigation dock inside the main viewport wrapper
-   so it stays centered cleanly beside the sidebar rail and never overlaps it. */
+/* Lock the mobile floating bottom dock to the screen viewport so modals, share intents,
+   print dialogs, or inner scroll/keyboard events can never displace it to the bottom edge.
+   Note: Horizontal centering is handled by Tailwind's left-1/2 -translate-x-1/2 (CSS translate),
+   so transform must stay at X=0 to avoid double-shifting by -50% in Tailwind v4! */
 .apex-glass-bar[aria-label="دسترسی سریع موبایل"] {
-  position: absolute;
+  position: fixed !important;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
 }
 
 .apex-floating-mobile-dock {

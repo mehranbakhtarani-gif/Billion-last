@@ -173,7 +173,7 @@ export const PERSIAN_FONT_OPTIONS: Record<
     desc: 'سربرگ شاخص و تبلیغاتی با بدنه خوانای وزیرمتن',
   },
   tahoma_classic: {
-    label: 'تاهوما کلاسیک هلو (Tahoma)',
+    label: 'تاهوما کلاسیک (Tahoma)',
     sample: 'صورتحساب رسمی فروش — ۱۲۵,۴۰۰,۰۰۰ ریال',
     bodyFontCss: "Tahoma, 'Vazirmatn', sans-serif",
     headingFontCss: "Tahoma, 'Vazirmatn', sans-serif",
@@ -370,8 +370,8 @@ export const TEMPLATE_LABELS: Record<InvoiceTemplateStyle, { title: string; desc
     desc: 'فرمت استاندارد کادردار سازمان امور مالیاتی با شناسه یکتای مالیاتی',
   },
   holoo_classic: {
-    title: 'کلاسیک هلو شرکتی',
-    desc: 'چیدمان سنتی و آشنا برای کاربران هلو با مانده قبل و بعد از فاکتور',
+    title: 'کلاسیک شرکتی',
+    desc: 'چیدمان سنتی و رسمی حسابداری با مانده قبل و بعد از فاکتور',
   },
   compact_a5: {
     title: 'نیم‌برگ سریع (A5)',

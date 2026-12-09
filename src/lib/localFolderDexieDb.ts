@@ -407,7 +407,7 @@ export async function pickLocalStorageDirectory(): Promise<{
       await db.folderHandles.put({
         key: 'primary_dir',
         handle,
-        folderName: handle.name || 'Holoo_Data',
+        folderName: handle.name || 'Billion_Data',
         selectedAt: nowIso,
         lastMirroredAt: null,
         lastDailySnapshotFile: null,
@@ -417,7 +417,7 @@ export async function pickLocalStorageDirectory(): Promise<{
     return {
       ok: true,
       handle,
-      folderName: handle.name || 'Holoo_Data',
+      folderName: handle.name || 'Billion_Data',
       permission: 'granted',
     };
   } catch (err) {
@@ -518,7 +518,7 @@ export async function writeMirrorToSelectedFolder(
       await db.folderHandles.put({
         key: 'primary_dir',
         handle: dirHandle,
-        folderName: existing?.folderName || dirHandle.name || 'Holoo_Data',
+        folderName: existing?.folderName || dirHandle.name || 'Billion_Data',
         selectedAt: existing?.selectedAt || nowIso,
         lastMirroredAt: nowIso,
         lastDailySnapshotFile: dailyFile,
@@ -599,7 +599,7 @@ export async function saveSnapshotFallbackToDownloads(
     try {
       const handle = await w.showSaveFilePicker({
         suggestedName: fileName,
-        types: [{ description: 'Holoo Apex Live Database JSON', accept: { 'application/json': ['.json'] } }],
+        types: [{ description: 'Billion.co Live Database JSON', accept: { 'application/json': ['.json'] } }],
       });
       const writable = await handle.createWritable();
       try {

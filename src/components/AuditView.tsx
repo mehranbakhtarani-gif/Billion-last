@@ -35,7 +35,7 @@ const AUDIT_TABS: { id: AuditViewTab; label: string }[] = [
   { id: 'lineage', label: 'زنجیره ردیابی اسناد' },
   { id: 'sandbox', label: 'محیط آزمایشی (Sandbox)' },
   { id: 'closing_wizard', label: 'ویزارد بستن/بازگشایی دوره' },
-  { id: 'migration', label: 'مهاجرت امن هلو ۲.۰.۳' },
+  { id: 'migration', label: 'مهاجرت امن نسخه ۲.۰.۳' },
   { id: 'documents', label: 'بایگانی مدارک آفلاین' },
   { id: 'forecast', label: 'پیش‌بینی مالی و چندانباره' },
 ];
@@ -281,7 +281,7 @@ export const AuditView: React.FC<{
             مرکز حسابرسی هوشمند و کنترل یکپارچگی دفاتر
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            بررسی خودکار تراز اسناد، حالت حسابرس مستقل، ردیابی اسناد، محیط آزمایشی، بستن دوره، مهاجرت هلو ۲.۰.۳ و بایگانی مدارک
+            بررسی خودکار تراز اسناد، حالت حسابرس مستقل، ردیابی اسناد، محیط آزمایشی، بستن دوره، مهاجرت نسخه ۲.۰.۳ و بایگانی مدارک
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -476,7 +476,7 @@ export const AuditView: React.FC<{
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden print-container">
         <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800">
           <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-            چک‌لیست کنترل‌های حسابرسی استاندارد هلو شرکتی
+            چک‌لیست کنترل‌های حسابرسی استاندارد شرکتی
           </h2>
         </div>
         <div className="divide-y divide-slate-100 dark:divide-slate-800">

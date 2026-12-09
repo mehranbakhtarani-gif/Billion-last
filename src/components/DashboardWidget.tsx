@@ -436,7 +436,7 @@ export const DashboardWidget: React.FC<DashboardWidgetProps> = ({ onNavigate }) 
       <div className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200/60 dark:border-white/[0.08]">
         <div>
           <h2 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">
-            روند درآمد روزانه و هزینه‌های اخیر (گزارش تحلیلی هلو اپکس)
+            روند درآمد روزانه و هزینه‌های اخیر (گزارش تحلیلی Billion.co)
           </h2>
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mt-1">
             <span>مقیاس: {unitLabel}</span>

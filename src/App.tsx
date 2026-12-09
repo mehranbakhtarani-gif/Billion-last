@@ -319,27 +319,121 @@ export default function App() {
   }, []);
 
   const [showExitConfirmModal, setShowExitConfirmModal] = useState(false);
+  const [isExitingWithBackup, setIsExitingWithBackup] = useState(false);
+  const allowExitRef = useRef(false);
+  const popStateHandlerRef = useRef<((e: PopStateEvent) => void) | null>(null);
 
   useEffect(() => {
-    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = '';
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload);
+    allowExitRef.current = false;
+    try {
+      if (!window.history.state?.billionExitGuard) {
+        window.history.pushState({ billionExitGuard: true }, '', window.location.href);
+      }
+    } catch {
+      // Ignore history API restrictions in sandboxed environments
+    }
 
-    window.history.pushState({ apexAppRoot: true }, '', window.location.href);
-    const handlePopState = (e: PopStateEvent) => {
-      e.preventDefault();
+    const handlePopState = () => {
+      if (allowExitRef.current) return;
       setShowExitConfirmModal(true);
-      window.history.pushState({ apexAppRoot: true }, '', window.location.href);
     };
+
+    const handlePageShow = () => {
+      if (allowExitRef.current) {
+        allowExitRef.current = false;
+        try {
+          if (!window.history.state?.billionExitGuard) {
+            window.history.pushState({ billionExitGuard: true }, '', window.location.href);
+          }
+        } catch {
+          // ignore
+        }
+        if (popStateHandlerRef.current) {
+          window.removeEventListener('popstate', popStateHandlerRef.current);
+        }
+        popStateHandlerRef.current = handlePopState;
+        window.addEventListener('popstate', handlePopState);
+      }
+    };
+
+    popStateHandlerRef.current = handlePopState;
     window.addEventListener('popstate', handlePopState);
+    window.addEventListener('pageshow', handlePageShow);
 
     return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
       window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('pageshow', handlePageShow);
+      popStateHandlerRef.current = null;
     };
   }, []);
+
+  const performCleanExit = useCallback(() => {
+    allowExitRef.current = true;
+    setShowExitConfirmModal(false);
+    setIsExitingWithBackup(false);
+
+    if (popStateHandlerRef.current) {
+      window.removeEventListener('popstate', popStateHandlerRef.current);
+      popStateHandlerRef.current = null;
+    }
+
+    // Attempt direct close first (works natively in installed PWAs / standalone windows)
+    try {
+      window.close();
+    } catch {
+      // ignore
+    }
+
+    // Step back past our root entry so Android WebAPK / mobile browsers close/exit cleanly
+    // without triggering any native beforeunload warning or getting stuck on about:blank
+    try {
+      const stepsBack = window.history.state?.billionExitGuard ? -2 : -1;
+      window.history.go(stepsBack);
+    } catch {
+      try {
+        window.history.back();
+      } catch {
+        // ignore
+      }
+    }
+
+    // Fallback if browser security refuses closing a standalone single-entry tab
+    window.setTimeout(() => {
+      if (document.visibilityState === 'visible') {
+        try {
+          window.close();
+        } catch {
+          // ignore
+        }
+        showToast('خروج امن انجام شد؛ در صورت باز ماندن تب، می‌توانید آن را ببندید.', 'neutral');
+      }
+    }, 550);
+  }, [showToast]);
+
+  const handleExitWithBackup = useCallback(async () => {
+    if (isExitingWithBackup) return;
+    setIsExitingWithBackup(true);
+    try {
+      await triggerLocalBackupNow(true);
+      // Give the browser a brief moment to initiate the JSON download before exiting
+      await new Promise((resolve) => window.setTimeout(resolve, 450));
+    } catch {
+      // Even if download was blocked, proceed with clean exit
+    }
+    performCleanExit();
+  }, [isExitingWithBackup, performCleanExit, triggerLocalBackupNow]);
+
+  const handleCancelExit = useCallback(() => {
+    if (isExitingWithBackup) return;
+    setShowExitConfirmModal(false);
+    try {
+      if (!window.history.state?.billionExitGuard) {
+        window.history.pushState({ billionExitGuard: true }, '', window.location.href);
+      }
+    } catch {
+      // ignore
+    }
+  }, [isExitingWithBackup]);
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
     try {
@@ -1495,7 +1589,7 @@ export default function App() {
       </AnimatePresence>
 
       {/* Main Content Shell */}
-      <div className="flex-1 flex flex-col min-w-0 min-h-0 relative">
+      <div className="flex-1 flex flex-col min-w-0 min-h-0 h-full overflow-hidden relative">
         {/* Floating Rounded Architectural Top Header Stack */}
         <div
           data-bar-glass={topBarPrefs.glassStyle}
@@ -2680,7 +2774,7 @@ export default function App() {
         <nav
           aria-label="دسترسی سریع موبایل"
           data-bar-glass={topBarPrefs.glassStyle}
-          className={`md:hidden absolute bottom-[calc(env(safe-area-inset-bottom,0px)+18px)] sm:bottom-[calc(env(safe-area-inset-bottom,0px)+22px)] left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[412px] ${Z_LAYER.mobileDock} rounded-[32px] apex-glass-bar apex-floating-mobile-dock p-1.5 no-print`}
+          className={`md:hidden fixed bottom-[calc(env(safe-area-inset-bottom,0px)+18px)] sm:bottom-[calc(env(safe-area-inset-bottom,0px)+22px)] left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[412px] ${Z_LAYER.mobileDock} rounded-[32px] apex-glass-bar apex-floating-mobile-dock p-1.5 no-print`}
         >
           <LayoutGroup id="mobile-bottom-dock">
             <div className="grid grid-cols-5 gap-1 min-w-0">
@@ -2781,7 +2875,7 @@ export default function App() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 14, scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 420, damping: 30, mass: 0.72 }}
-            className={`fixed bottom-24 md:bottom-5 left-1/2 -translate-x-1/2 ${Z_LAYER.toast} max-w-[92vw] inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#0B1224] dark:bg-[#14203D] border border-white/15 text-white text-xs font-medium shadow-2xl no-print`}
+            className={`fixed bottom-[calc(env(safe-area-inset-bottom,0px)+94px)] md:bottom-5 left-1/2 -translate-x-1/2 ${Z_LAYER.toast} max-w-[92vw] inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#0B1224] dark:bg-[#14203D] border border-white/15 text-white text-xs font-medium shadow-2xl no-print`}
           >
             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
             <span className="leading-relaxed">{toast}</span>
@@ -2930,25 +3024,10 @@ export default function App() {
       />
       <ExitConfirmationModal
         open={showExitConfirmModal}
-        onConfirm={() => {
-          setShowExitConfirmModal(false);
-          try {
-            window.close();
-          } catch {}
-          setTimeout(() => {
-            try {
-              window.location.replace('about:blank');
-            } catch {
-              try {
-                window.location.href = 'about:blank';
-              } catch {}
-            }
-          }, 50);
-        }}
-        onCancel={() => {
-          setShowExitConfirmModal(false);
-          window.history.pushState({ apexAppRoot: true }, '', window.location.href);
-        }}
+        isBackingUp={isExitingWithBackup}
+        onConfirmWithBackup={handleExitWithBackup}
+        onConfirmWithoutBackup={performCleanExit}
+        onCancel={handleCancelExit}
       />
     </div>
     </MotionConfig>

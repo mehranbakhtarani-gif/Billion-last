@@ -729,7 +729,7 @@ export const WarehouseCrmOpsView: React.FC<{
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-          انبار تخصصی لات/BOM و فروش اقساطی هلو اپکس ۹.۶
+          انبار تخصصی لات/BOM و فروش اقساطی
         </h1>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
           ردیابی شماره لات و شید رنگ نخ، برگه‌های مستقل انبار و کالای امانی، فرمول تولید (BOM)، دفترچه قسط و تخفیف پلکانی حجمی
@@ -1374,7 +1374,7 @@ export const WarehouseCrmOpsView: React.FC<{
             className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4"
           >
             <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-              صدور دفترچه فروش اقساطی هلو (تبدیل مانده فاکتور یا قرارداد قسطی جدید)
+              صدور دفترچه فروش اقساطی (تبدیل مانده فاکتور یا قرارداد قسطی جدید)
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
               <div>

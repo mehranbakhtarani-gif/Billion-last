@@ -499,7 +499,7 @@ export function downloadBackupFileToDevice(payloadJson: string, fiscalYear: stri
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `holoo-apex-backup-${fiscalYear}-${stamp}.json`;
+  a.download = `billion-backup-${fiscalYear}-${stamp}.json`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

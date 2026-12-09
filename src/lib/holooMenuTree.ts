@@ -92,7 +92,7 @@ export const HOLOO_MENU_TREE: MenuGroup[] = [
         label: 'صف فاکتورهای رزرو موقت (۹.۶)',
         module: 'invoices',
         intent: 'reserved',
-        keywords: 'رزرو فاکتور موقت صف رزرو هلو ۹.۶ پیش نویس فاکتور reserved',
+        keywords: 'رزرو فاکتور موقت صف رزرو پیش نویس فاکتور reserved',
       },
       {
         key: 'inv-proforma',
@@ -505,7 +505,7 @@ export const HOLOO_MENU_TREE: MenuGroup[] = [
         label: 'سفارشی‌سازی قالب چاپ فاکتور',
         module: 'settings',
         intent: 'invoice-designer',
-        keywords: 'طراحی فاکتور قالب چاپ هلو لوگو پاورقی یک واحدی دو واحدی سه واحدی invoice designer print',
+        keywords: 'طراحی فاکتور قالب چاپ فاکتور لوگو پاورقی یک واحدی دو واحدی سه واحدی invoice designer print',
       },
       {
         key: 'tool-ui-theme',
@@ -614,5 +614,5 @@ export function getBreadcrumbLabel(mod: ActiveModule, subKey: string | null): st
     const match = g.items?.find((it) => it.module === mod);
     if (match) return match.label;
   }
-  return 'هلو آپکس';
+  return 'Billion.co';
 }

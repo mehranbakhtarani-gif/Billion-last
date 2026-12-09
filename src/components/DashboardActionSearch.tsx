@@ -139,13 +139,13 @@ const DASHBOARD_ACTIONS: DashboardActionItem[] = [
   {
     id: 'inv-designer',
     title: 'طراحی و سفارشی‌سازی قالب فاکتور',
-    description: 'تنظیم تعداد واحد فاکتور (۱/۲/۳ واحدی)، انتخاب قالب هلو/مودیان/مدرن و متن پاورقی',
+    description: 'تنظیم تعداد واحد فاکتور (۱/۲/۳ واحدی)، انتخاب قالب کلاسیک/مودیان/مدرن و متن پاورقی',
     category: 'invoices',
     categoryLabel: 'فاکتور و فروش',
     module: 'settings',
     intent: 'invoice-designer',
     subKey: 'inv-designer',
-    keywords: 'طراحی قالب فاکتور سفارشی سازی لوگو رنگ پاورقی واحد چاپ هلو',
+    keywords: 'طراحی قالب فاکتور سفارشی سازی لوگو رنگ پاورقی واحد چاپ فاکتور',
     icon: Settings,
   },
   {
@@ -594,7 +594,7 @@ const DASHBOARD_ACTIONS: DashboardActionItem[] = [
   {
     id: 'accounts-all',
     title: 'کدینگ حساب‌ها (گروه، کل، معین)',
-    description: 'مشاهده و توسعه درخت حساب‌های هلو، تعریف حساب جدید و بررسی ماهیت حساب',
+    description: 'مشاهده و توسعه درخت حساب‌های سیستم، تعریف حساب جدید و بررسی ماهیت حساب',
     category: 'corporate',
     categoryLabel: 'امور شرکتی و پایه',
     module: 'accounts',

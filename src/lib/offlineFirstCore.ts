@@ -268,7 +268,7 @@ export async function decryptAndVerifyBackupEnvelope(
     return { ok: false, error: 'فایل پشتیبان خراب است یا فرمت JSON معتبر ندارد.' };
   }
   if (parsed.format !== ENCRYPTED_BACKUP_FORMAT) {
-    return { ok: false, error: 'فرمت فایل پشتیبان رمزگذاری‌شده هلو Apex نیست.' };
+    return { ok: false, error: 'فرمت فایل پشتیبان رمزگذاری‌شده Billion.co نیست.' };
   }
   const version = Number(parsed.schemaVersion);
   if (!Number.isInteger(version) || version < 1 || version > ENCRYPTED_BACKUP_SCHEMA_VERSION) {

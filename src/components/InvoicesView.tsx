@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { requestFinancialConfirm } from '../context/FinancialConfirmContext';
 import {
   AlertTriangle,
@@ -777,7 +778,7 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
     setReservedInvoicesSynced(next);
     setShowComposer(false);
     setShowReservedDrawer(true);
-    showToast('فاکتور در صف ابری «فاکتورهای رزرو هلو ۹.۶» ذخیره موقت شد؛ روی همه دستگاه‌ها در دسترس است.');
+    showToast('فاکتور در صف ابری «فاکتورهای رزرو موقت» ذخیره موقت شد؛ روی همه دستگاه‌ها در دسترس است.');
   };
 
   const handleResumeReservedInvoice = (res: ReservedInvoice) => {
@@ -1719,7 +1720,7 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
 
   const handleExportCsv = () => {
     exportToCsv(
-      `holoo-yarn-invoices-${profile.fiscalYear}.csv`,
+      `billion-invoices-${profile.fiscalYear}.csv`,
       [
         'شماره فاکتور',
         'شماره مالیاتی مودیان',
@@ -1826,16 +1827,18 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
   const isThermalPaper =
     printSettings.paperSize === 'thermal_80mm' || printSettings.paperSize === 'thermal_58mm';
 
-  // Synchronize HTML data-print-paper attribute so @media print applies exact 80mm / 58mm thermal @page rules
+  // Synchronize HTML data-print-paper & data-invoice-print-active attributes so @media print isolates the invoice cleanly
   useEffect(() => {
     if (typeof document === 'undefined') return;
     const html = document.documentElement;
     if (!printInvoice) {
+      delete html.dataset.invoicePrintActive;
       if (html.dataset.printPaper === 'thermal-80mm' || html.dataset.printPaper === 'thermal-58mm') {
         delete html.dataset.printPaper;
       }
       return;
     }
+    html.dataset.invoicePrintActive = 'true';
     if (printSettings.paperSize === 'thermal_80mm') {
       html.dataset.printPaper = 'thermal-80mm';
     } else if (printSettings.paperSize === 'thermal_58mm') {
@@ -1844,6 +1847,7 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
       delete html.dataset.printPaper;
     }
     return () => {
+      delete html.dataset.invoicePrintActive;
       if (html.dataset.printPaper === 'thermal-80mm' || html.dataset.printPaper === 'thermal-58mm') {
         delete html.dataset.printPaper;
       }
@@ -1950,7 +1954,7 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
             className="whitespace-nowrap"
             onClick={() => openComposerWithType('sale')}
           >
-            صدور فاکتور هلو ۹.۶
+            صدور فاکتور جدید
           </GlisseButton>
         </div>
       </div>
@@ -1961,7 +1965,7 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
           <div className="flex items-center justify-between gap-2">
             <div className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <PauseCircle className="w-4 h-4 text-amber-600" />
-              <span>صف فاکتورهای رزرو موقت (هلو اپکس ۹.۶)</span>
+              <span>صف فاکتورهای رزرو موقت</span>
             </div>
             <button
               type="button"
@@ -2134,7 +2138,7 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
             <div className="flex items-center gap-2.5 text-xs">
               <FileCheck2 className="w-4 h-4 text-teal-400" />
               <span className="font-bold text-sm">
-                فرم صدور {TYPE_LABELS[invoiceType]} — هلو اپکس ۹.۶
+                فرم صدور {TYPE_LABELS[invoiceType]}
               </span>
               <span className="text-slate-400 hidden md:inline">·</span>
               <span className="text-[11px] text-slate-300 hidden md:inline font-code">
@@ -2331,11 +2335,11 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
               </div>
               <div className="md:col-span-3">
                 <label className="block text-[11px] font-medium text-slate-500 mb-1">
-                  سطح قیمت‌گذاری هلو ۹.۶
+                  سطح قیمت‌گذاری فاکتور
                 </label>
                 <Select
                   size="sm"
-                  aria-label="سطح قیمت‌گذاری هلو ۹.۶"
+                  aria-label="سطح قیمت‌گذاری فاکتور"
                   value={selectedPriceTier}
                   onValueChange={(v) => handlePriceTierChange(v as PriceTierColumn)}
                   className="w-full"
@@ -3426,7 +3430,7 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
           <Modal
             open={showSettlementModal}
             onOpenChange={setShowSettlementModal}
-            title="پنجره امور مالی اتوماتیک فاکتور — هلو اپکس ۹.۶ (F9)"
+            title="پنجره امور مالی اتوماتیک فاکتور (F9)"
             size="sm"
             closeButton
             dir="rtl"
@@ -4015,7 +4019,7 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
         >
         <div
           ref={invoiceVirtualList.containerRef}
-          className="apex-autohide-scroll overflow-x-auto max-h-[640px] overflow-y-auto"
+          className={`${invoiceListViewMode === 'cards' ? 'hidden ' : ''}apex-autohide-scroll overflow-x-auto max-h-[640px] overflow-y-auto`}
         >
           <table className="w-full text-right border-collapse">
             <thead className="sticky top-0 z-10">
@@ -5124,8 +5128,8 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
       />
 
       {/* Customizable Official Printable & Shareable Invoice Modal */}
-      {printInvoice && printShare && (
-        <div className="fixed inset-0 z-[80] flex items-start justify-center bg-slate-950/65 p-3 md:p-6 overflow-y-auto">
+      {printInvoice && printShare && typeof document !== 'undefined' && createPortal(
+        <div dir="rtl" className="apex-invoice-print-portal fixed inset-0 z-[80] flex items-start justify-center bg-slate-950/65 p-3 md:p-6 overflow-y-auto">
           <div className="w-full max-w-5xl space-y-3 my-auto">
             {/* Top Live Customizer & Quick Actions Bar (no-print) */}
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 space-y-3 no-print">
@@ -5897,7 +5901,8 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
               )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Slide-over Quick Inspector & One-Click Partial/Full Settlement Drawer (with Fast K/J Paging) */}
@@ -5966,7 +5971,7 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 24 }}
             transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-            className="fixed bottom-24 lg:bottom-4 left-1/2 -translate-x-1/2 z-[45] w-[min(calc(100vw-2rem),780px)] rounded-2xl border border-slate-700/80 bg-slate-900/95 dark:bg-slate-950/95 text-white shadow-2xl backdrop-blur-md px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 no-print"
+            className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+94px)] lg:bottom-4 left-1/2 -translate-x-1/2 z-[45] w-[min(calc(100vw-2rem),780px)] rounded-2xl border border-slate-700/80 bg-slate-900/95 dark:bg-slate-950/95 text-white shadow-2xl backdrop-blur-md px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 no-print"
           >
             <div className="flex flex-wrap items-center gap-3 text-xs">
               <span className="inline-flex items-center gap-1.5 font-extrabold text-teal-400">

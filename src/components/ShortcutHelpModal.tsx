@@ -3,7 +3,7 @@ import { Button as GlisseButton, Modal } from 'glisse';
 import { ActiveModule } from '../types/accounting';
 
 export const HOLOO_SHORTCUTS: { key: string; label: string; module?: ActiveModule; desc: string }[] = [
-  { key: 'F1', label: 'راهنمای کلیدهای میانبر', desc: 'باز/بسته کردن پنجره راهنمای کلیدهای میانبر هلو Apex' },
+  { key: 'F1', label: 'راهنمای کلیدهای میانبر', desc: 'باز/بسته کردن پنجره راهنمای کلیدهای میانبر Billion.co' },
   { key: 'F2', label: 'فاکتور فروش سریع', module: 'invoices', desc: 'ورود مستقیم به فرم صدور فاکتور فروش رسمی و سامانه مودیان' },
   { key: 'F3', label: 'ثبت سند حسابداری', module: 'vouchers', desc: 'باز کردن ویرایشگر سند دوبل حسابداری' },
   { key: 'F4', label: 'فاکتور خرید و انبار', module: 'invoices', desc: 'ورود به بخش صدور فاکتور خرید کالا و ورود به انبار' },
@@ -37,7 +37,7 @@ export const ShortcutHelpModal: React.FC<{
       onOpenChange={(nextOpen) => {
         if (!nextOpen) onClose();
       }}
-      title="کلیدهای میانبر استاندارد هلو شرکتی Apex"
+      title="کلیدهای میانبر استاندارد Billion.co"
       closeButton
       style={{ '--lg-modal-width': 'min(660px, 94vw)' } as React.CSSProperties}
     >

@@ -237,7 +237,7 @@ export function useNativeNotifications(params: {
       );
       void dispatchNativeNotification(
         {
-          title: 'اعلان‌های بومی هلو Apex فعال شد',
+          title: 'اعلان‌های بومی Billion.co فعال شد',
           body: 'یادآوری سررسید چک‌های صیادی و تأییدیه قطعی‌سازی اسناد حسابداری از این پس به‌صورت بومی نمایش داده می‌شود.',
           tag: 'holoo-notifications-enabled',
           category: 'system',
@@ -270,7 +270,7 @@ export function useNativeNotifications(params: {
     const urgentCount = latestRef.current.chequeAlertSummary.urgentAlerts.length;
     const res = await dispatchNativeNotification(
       {
-        title: `اعلان آزمایشی — ${latestRef.current.companyName || 'هلو Apex'}`,
+        title: `اعلان آزمایشی — ${latestRef.current.companyName || 'Billion.co'}`,
         body:
           urgentCount > 0
             ? `اتصال Notifications API برقرار است. هم‌اکنون ${toPersianDigits(urgentCount)} فقره چک ضروری در صف پایش قرار دارد.`

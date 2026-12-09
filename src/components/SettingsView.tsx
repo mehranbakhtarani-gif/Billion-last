@@ -503,7 +503,7 @@ export const SettingsView: React.FC<{
     const link = document.createElement('a');
     const dateStamp = new Date().toISOString().slice(0, 10);
     link.href = url;
-    link.download = `holoo-apex-backup-${profile.fiscalYear}-${dateStamp}.json`;
+    link.download = `billion-backup-${profile.fiscalYear}-${dateStamp}.json`;
     link.click();
     URL.revokeObjectURL(url);
     showToast('فایل پشتیبان کامل حسابداری (JSON) با موفقیت دانلود شد.');
@@ -867,7 +867,7 @@ export const SettingsView: React.FC<{
         }`}
       >
         <h2 className="text-sm font-bold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800 pb-3">
-          مشخصات حقوقی شرکت و تنظیمات پایه هلو
+          مشخصات حقوقی شرکت و تنظیمات پایه
         </h2>
         <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-3">
@@ -1469,7 +1469,7 @@ export const SettingsView: React.FC<{
               type="button"
               onClick={() =>
                 exportToCsv(
-                  `holoo-audit-log-${profile.fiscalYear}.csv`,
+                  `billion-audit-log-${profile.fiscalYear}.csv`,
                   ['تاریخ و ساعت', 'اپراتور', 'نقش', 'بخش', 'عملیات', 'شرح جزئیات'],
                   filteredAuditLogs.map((l) => [
                     l.timestamp,

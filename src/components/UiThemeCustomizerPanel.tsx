@@ -184,7 +184,7 @@ export const UiThemeCustomizerPanel: React.FC<{ highlighted?: boolean }> = ({
       warningAccent: resetConfig.warningAccent,
       dangerAccent: resetConfig.dangerAccent,
     });
-    showToast('رنگ‌بندی محیط کاربری به حالت پیش‌فرض هلو Apex بازگردانده شد.');
+    showToast('رنگ‌بندی محیط کاربری به حالت پیش‌فرض Billion.co بازگردانده شد.');
   };
 
   const handleExplicitSave = () => {

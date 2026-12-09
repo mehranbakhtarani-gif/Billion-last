@@ -238,7 +238,7 @@ function renderLocalCorporateGraphic(params: {
   ctx.font = `600 ${kickerSize}px Vazirmatn, Tahoma, sans-serif`;
   ctx.fillStyle = pal.accent;
   ctx.fillText(
-    `${params.companyName || 'سیستم حسابداری هلو شرکتی'}  •  سال مالی ${params.fiscalYear || '۱۴۰۴'}`,
+    `${params.companyName || 'سیستم حسابداری Billion.co'}  •  سال مالی ${params.fiscalYear || '۱۴۰۴'}`,
     textRightX,
     pad + Math.round(minSide * 0.11)
   );
@@ -463,7 +463,7 @@ export const BrandStudioView: React.FC = () => {
                 icon={<RotateCcw />}
                 onClick={() => {
                   resetPrintSettings();
-                  showToast('قالب چاپ فاکتور به استاندارد پیش‌فرض هلو بازنشانی شد.');
+                  showToast('قالب چاپ فاکتور به استاندارد پیش‌فرض بازنشانی شد.');
                 }}
               >
                 <span>بازنشانی</span>
@@ -1001,7 +1001,7 @@ export const BrandStudioView: React.FC = () => {
               <div className="relative w-full h-full min-h-[340px]">
                 <img
                   src={corporateHqBanner}
-                  alt="نمونه هویت بصری شرکتی هلو Apex"
+                  alt="نمونه هویت بصری شرکتی Billion.co"
                   onError={() => setImgFallback(true)}
                   className="w-full h-full object-cover min-h-[340px]"
                 />
@@ -1036,7 +1036,7 @@ export const BrandStudioView: React.FC = () => {
               </button>
               <a
                 href={generatedUrl}
-                download={`holoo-apex-asset-${imageSize}-${aspectRatio.replace(':', 'x')}.png`}
+                download={`billion-asset-${imageSize}-${aspectRatio.replace(':', 'x')}.png`}
                 className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-slate-900 dark:bg-teal-700 hover:bg-slate-800 rounded-lg"
               >
                 <Download className="w-4 h-4" />

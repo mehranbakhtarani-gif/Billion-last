@@ -64,9 +64,9 @@ const SAMPLE_HOLO_203_JSON = JSON.stringify(
   {
     sourceVersion: '2.0.3',
     fiscalYear: '1405',
-    companyName: 'نمونه خروجی هلو ۲.۰.۳',
+    companyName: 'نمونه خروجی نسخه ۲.۰.۳',
     accounts: [
-      { SarfaslCode: '10209', SarfaslName: 'بانک ملت شعبه بازار (مهاجرت هلو ۲.۰.۳)', category: 'asset' },
+      { SarfaslCode: '10209', SarfaslName: 'بانک ملت شعبه بازار (مهاجرت نسخه ۲.۰.۳)', category: 'asset' },
     ],
     customers: [
       { C_Code: 'H203-C01', C_Name: 'نساجی پارس (مهاجرتی)', Bedehkar: 0, Credit: 500000000 },
@@ -74,7 +74,7 @@ const SAMPLE_HOLO_203_JSON = JSON.stringify(
     products: [
       {
         A_Code: 'H203-YRN-01',
-        A_Name: 'نخ پلی‌استر ۳۰۰/۹۶ مهاجرتی هلو ۲.۰.۳',
+        A_Name: 'نخ پلی‌استر ۳۰۰/۹۶ مهاجرتی نسخه ۲.۰.۳',
         AnbarName: 'انبار مرکزی نخ شادآباد',
         UnitName: 'کیلوگرم',
         Exist: 50,
@@ -86,9 +86,9 @@ const SAMPLE_HOLO_203_JSON = JSON.stringify(
       {
         SanadNo: 9001,
         SanadDate: '1405/01/05',
-        SanadDesc: 'سند انتقال مانده از هلو ۲.۰.۳',
+        SanadDesc: 'سند انتقال مانده از نسخه ۲.۰.۳',
         lines: [
-          { SarfaslCode: '10209', SarfaslName: 'بانک ملت شعبه بازار (مهاجرت هلو ۲.۰.۳)', Bed: 100000000, Bes: 0 },
+          { SarfaslCode: '10209', SarfaslName: 'بانک ملت شعبه بازار (مهاجرت نسخه ۲.۰.۳)', Bed: 100000000, Bes: 0 },
           { SarfaslCode: '50101', SarfaslName: 'سرمایه ثبتی شرکت', Bed: 0, Bes: 100000000 },
         ],
       },
@@ -914,7 +914,7 @@ export const EnterpriseControlPanels: React.FC<{ activeTab: EnterpriseControlTab
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <Database className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-                <span>ابزار مهاجرت امن و مقاوم در برابر تکرار از هلو ۲.۰.۳</span>
+                <span>ابزار مهاجرت امن و مقاوم در برابر تکرار از نسخه ۲.۰.۳</span>
               </h2>
               <p className="text-[11px] text-slate-500 mt-0.5">
                 داده‌های مبدأ هرگز دستکاری نمی‌شوند؛ پیش از انتقال واقعی، اجرای آزمایشی (Dry-Run) و پشتیبان‌گیری خودکار انجام می‌گیرد.
@@ -922,7 +922,7 @@ export const EnterpriseControlPanels: React.FC<{ activeTab: EnterpriseControlTab
             </div>
             <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold">
               <FileUp className="w-3.5 h-3.5" />
-              <span>بارگذاری JSON هلو ۲.۰.۳</span>
+              <span>بارگذاری JSON نسخه ۲.۰.۳</span>
               <input
                 type="file"
                 accept=".json"

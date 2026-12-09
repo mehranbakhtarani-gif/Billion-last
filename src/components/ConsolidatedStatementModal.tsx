@@ -102,6 +102,14 @@ export const ConsolidatedStatementModal: React.FC<ConsolidatedStatementModalProp
     [parties, partyId]
   );
 
+  useEffect(() => {
+    if (!open || !activeParty) return;
+    document.documentElement.dataset.invoicePrintActive = 'true';
+    return () => {
+      delete document.documentElement.dataset.invoicePrintActive;
+    };
+  }, [open, activeParty]);
+
   const partyInvoices = useMemo(() => {
     return invoices
       .filter(
@@ -211,7 +219,7 @@ export const ConsolidatedStatementModal: React.FC<ConsolidatedStatementModalProp
   const printableSheet =
     open && activeParty && typeof document !== 'undefined'
       ? createPortal(
-          <div className="hidden print:block p-6 bg-white text-slate-900" dir="rtl">
+          <div className="apex-invoice-print-portal hidden print:block p-6 bg-white text-slate-900" dir="rtl">
             <div className="border-b-2 border-slate-900 pb-3 mb-4 flex items-center justify-between">
               <div>
                 <h1 className="text-lg font-extrabold">صورتحساب تجمیعی مشتری</h1>
@@ -302,16 +310,18 @@ export const ConsolidatedStatementModal: React.FC<ConsolidatedStatementModalProp
   return (
     <>
       {printableSheet}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={MODAL_BACKDROP_TRANSITION}
-            className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/55 backdrop-blur-[2px] p-4 no-print"
-            onClick={onClose}
-          >
+      {typeof document !== 'undefined' && createPortal(
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              dir="rtl"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={MODAL_BACKDROP_TRANSITION}
+              className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/55 backdrop-blur-[2px] p-4 no-print"
+              onClick={onClose}
+            >
             <motion.div
               initial={MODAL_DIALOG_INITIAL}
               animate={MODAL_DIALOG_ANIMATE}
@@ -553,7 +563,9 @@ export const ConsolidatedStatementModal: React.FC<ConsolidatedStatementModalProp
             </motion.div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+      document.body
+      )}
     </>
   );
 };

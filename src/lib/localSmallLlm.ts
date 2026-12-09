@@ -14,7 +14,7 @@ import { buildCopilotFinancialSnapshot, SmartCopilotSuggestedAction } from './sm
 export type CopilotFinancialSnapshot = ReturnType<typeof buildCopilotFinancialSnapshot>;
 
 export const LOCAL_SLM_INFO = {
-  engineName: 'Holoo Apex Local-SLM v3.0 (All-Module Intelligence)',
+  engineName: 'Billion.co Local-SLM v3.0 (All-Module Intelligence)',
   mode: '100% Local On-Device (Zero Cloud AI Egress)',
   offlineReady: true,
 } as const;

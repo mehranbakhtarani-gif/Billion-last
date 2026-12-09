@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { SmoothSlider } from './ui/SmoothSlider';
@@ -9,6 +9,7 @@ import {
   FileSpreadsheet,
   FileText,
   Printer,
+  SlidersHorizontal,
   Square,
   Stamp,
   Trash2,
@@ -111,6 +112,9 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
   const [showLetterhead, setShowLetterhead] = useState(true);
   const [showSignatures, setShowSignatures] = useState(true);
   const [zoomPct, setZoomPct] = useState<number>(85);
+  const [userAdjustedZoom, setUserAdjustedZoom] = useState<boolean>(false);
+  const [showMobileControls, setShowMobileControls] = useState<boolean>(false);
+  const stageRef = useRef<HTMLDivElement | null>(null);
 
   // Persisted Digital Stamp, Signature & Custom Watermark settings
   const [watermarkText, setWatermarkText] = useState<string>(() => {
@@ -285,6 +289,35 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
     };
   }, [open, paperSize]);
 
+  // Reset manual zoom override & auto-collapse controls on phone when opening with preselected pages
+  useEffect(() => {
+    if (!open) return;
+    setUserAdjustedZoom(false);
+    setShowMobileControls(false);
+  }, [open, paperSize]);
+
+  // Auto-fit sheet width cleanly inside the visible preview stage (prevents clipped A4/A5 preview on phones & tablets)
+  useEffect(() => {
+    if (!open || userAdjustedZoom) return;
+    const sheetPxWidth =
+      paperSize === 'a4-landscape' ? 1048 : paperSize === 'invoice-a5' ? 560 : 794;
+    const computeFit = () => {
+      const stageWidth = stageRef.current?.clientWidth || window.innerWidth;
+      const available = Math.max(260, stageWidth - 28);
+      const fit = Math.max(36, Math.min(100, Math.floor((available / sheetPxWidth) * 100)));
+      setZoomPct(fit);
+    };
+    computeFit();
+    const el = stageRef.current;
+    if (typeof ResizeObserver !== 'undefined' && el) {
+      const ro = new ResizeObserver(computeFit);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    window.addEventListener('resize', computeFit);
+    return () => window.removeEventListener('resize', computeFit);
+  }, [open, paperSize, userAdjustedZoom, showMobileControls]);
+
   // Escape key closes modal
   useEffect(() => {
     if (!open) return;
@@ -452,20 +485,46 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              <div className="hidden sm:flex items-center gap-1 bg-slate-800 rounded-lg p-1 text-[11px]">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowMobileControls((v) => !v)}
+                className={`sm:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer ${
+                  showMobileControls
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>{showMobileControls ? 'بستن تنظیمات' : 'تنظیمات چاپ'}</span>
+              </button>
+
+              <div className="flex items-center gap-1 bg-slate-800 rounded-lg p-1 text-[11px]">
                 <button
                   type="button"
-                  onClick={() => setZoomPct((z) => Math.max(55, z - 15))}
+                  onClick={() => {
+                    setUserAdjustedZoom(true);
+                    setZoomPct((z) => Math.max(35, z - 10));
+                  }}
                   title="کوچک‌نمایی"
                   className="p-1 rounded hover:bg-slate-700 cursor-pointer"
                 >
                   <ZoomOut className="w-3.5 h-3.5" />
                 </button>
-                <span className="px-1.5 font-code tabular-nums">{toPersianDigits(zoomPct)}٪</span>
                 <button
                   type="button"
-                  onClick={() => setZoomPct((z) => Math.min(115, z + 15))}
+                  onClick={() => setUserAdjustedZoom(false)}
+                  title="تنظیم خودکار متناسب با صفحه"
+                  className="px-1.5 font-code tabular-nums hover:text-indigo-300 cursor-pointer"
+                >
+                  {toPersianDigits(zoomPct)}٪
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUserAdjustedZoom(true);
+                    setZoomPct((z) => Math.min(125, z + 10));
+                  }}
                   title="بزرگ‌نمایی"
                   className="p-1 rounded hover:bg-slate-700 cursor-pointer"
                 >
@@ -477,10 +536,10 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                 type="button"
                 disabled={orderedPages.length === 0}
                 onClick={handleDirectPrint}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-45 text-white text-xs font-bold cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-45 text-white text-xs font-bold cursor-pointer whitespace-nowrap"
               >
                 <Printer className="w-4 h-4" />
-                <span>چاپ {toPersianDigits(orderedPages.length)} صفحه انتخاب‌شده</span>
+                <span>چاپ / PDF ({toPersianDigits(orderedPages.length)})</span>
               </button>
 
               <button
@@ -495,9 +554,13 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           </div>
 
           {/* Main Split Body */}
-          <div className="flex-1 flex min-h-0 overflow-hidden">
+          <div className="flex-1 flex flex-col sm:flex-row min-h-0 overflow-hidden">
             {/* Sidebar Controls (Screen Only) */}
-            <aside className="no-print w-full sm:w-80 shrink-0 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 overflow-y-auto p-4 space-y-5 text-xs">
+            <aside
+              className={`no-print ${
+                showMobileControls || orderedPages.length === 0 ? 'block' : 'hidden sm:block'
+              } w-full sm:w-80 max-h-[48dvh] sm:max-h-none shrink-0 bg-white dark:bg-slate-900 border-b sm:border-b-0 sm:border-l border-slate-200 dark:border-slate-800 overflow-y-auto p-4 space-y-5 text-xs`}
+            >
               {/* Paper Format & Official/Compact Layout Density */}
               <div className="space-y-2">
                 <div className="font-bold text-slate-900 dark:text-white">قطع کاغذ و چیدمان چاپ</div>
@@ -917,23 +980,25 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
             </aside>
 
             {/* Live Paginated Paper Preview Canvas */}
-            <div className="apex-print-preview-stage flex-1 overflow-auto bg-slate-200/80 dark:bg-slate-950 p-6 flex flex-col items-center gap-6">
+            <div
+              ref={stageRef}
+              className="apex-print-preview-stage flex-1 min-w-0 min-h-0 overflow-auto bg-slate-200/80 dark:bg-slate-950 p-3 sm:p-6"
+            >
               {orderedPages.length === 0 ? (
-                <div className="no-print my-auto max-w-md text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 space-y-3">
+                <div className="no-print my-auto mx-auto max-w-md text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 space-y-3">
                   <Printer className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto" />
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                     صفحه‌ای برای چاپ انتخاب نشده است
                   </h3>
                   <p className="text-xs text-slate-500">
-                    از ستون سمت راست، یک یا چند گزارش مالی یا فاکتور را انتخاب کنید تا پیش‌نمایش صفحه‌بندی‌شده اینجا نمایش داده شود.
+                    از بخش تنظیمات، یک یا چند گزارش مالی، سند یا فاکتور را انتخاب کنید تا پیش‌نمایش صفحه‌بندی‌شده اینجا نمایش داده شود.
                   </p>
                 </div>
               ) : (
                 <div
-                  className="apex-print-sheets-wrap flex flex-col items-center gap-6 origin-top"
+                  className="apex-print-sheets-wrap mx-auto w-fit flex flex-col items-center gap-6"
                   style={{
-                    transform: `scale(${zoomPct / 100})`,
-                    transformOrigin: 'top center',
+                    zoom: zoomPct / 100,
                   }}
                 >
                   {orderedPages.map((page, pageIdx) => (

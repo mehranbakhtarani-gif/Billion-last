@@ -1337,7 +1337,7 @@ export const VouchersView: React.FC<{
       });
     });
     exportToCsv(
-      `holoo-journal-${profile.fiscalYear}.csv`,
+      `billion-journal-${profile.fiscalYear}.csv`,
       [
         'شماره سند',
         'تاریخ',
@@ -1443,10 +1443,10 @@ export const VouchersView: React.FC<{
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
         <div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">
-            اسناد حسابداری، دفتر روزنامه و کارتابل اسناد (هلو ۹.۶ · F3)
+            اسناد حسابداری، دفتر روزنامه و کارتابل اسناد (F3)
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            فرم استاندارد ورود سند هلو اپکس ۹.۶ با تراز خودکار (F9)، ثبت هوشمند از متن فارسی و کارتابل اسناد و حواله‌ها
+            فرم استاندارد ورود سند حسابداری با تراز خودکار (F9)، ثبت هوشمند از متن فارسی و کارتابل اسناد و حواله‌ها
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
@@ -1626,7 +1626,7 @@ export const VouchersView: React.FC<{
               <span className="font-bold text-sm">
                 {editingVoucherId
                   ? `ویرایش سند حسابداری موقت`
-                  : `فرم ورود اطلاعات سند حسابداری — هلو اپکس ۹.۶`}
+                  : `فرم ورود اطلاعات سند حسابداری`}
               </span>
               <span className="text-slate-400 hidden sm:inline">·</span>
               <span className="text-[11px] text-slate-300 hidden sm:inline font-code">
@@ -3847,7 +3847,7 @@ export const VouchersView: React.FC<{
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 24 }}
             transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-            className="fixed bottom-24 lg:bottom-4 left-1/2 -translate-x-1/2 z-[45] w-[min(calc(100vw-2rem),800px)] rounded-2xl border border-slate-700/80 bg-slate-900/95 dark:bg-slate-950/95 text-white shadow-2xl backdrop-blur-md px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 no-print"
+            className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+94px)] lg:bottom-4 left-1/2 -translate-x-1/2 z-[45] w-[min(calc(100vw-2rem),800px)] rounded-2xl border border-slate-700/80 bg-slate-900/95 dark:bg-slate-950/95 text-white shadow-2xl backdrop-blur-md px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 no-print"
           >
             <div className="flex flex-wrap items-center gap-3 text-xs">
               <span className="inline-flex items-center gap-1.5 font-extrabold text-teal-400">

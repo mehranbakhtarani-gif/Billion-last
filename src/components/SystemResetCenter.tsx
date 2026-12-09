@@ -242,7 +242,7 @@ export const SystemResetCenter: React.FC<SystemResetCenterProps> = ({
               مرکز بازنشانی و خام‌سازی کامل (جداول و دیتابیس‌های محلی)
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-5">
-              امکان صفر کردن جداول حسابداری، پاکسازی کامل IndexedDB و حافظه مرورگر، یا بازگردانی داده‌های نمونه آموزشی هلو
+              امکان صفر کردن جداول حسابداری، پاکسازی کامل IndexedDB و حافظه مرورگر، یا بازگردانی داده‌های نمونه آموزشی Billion.co
             </p>
           </div>
         </div>
@@ -327,7 +327,7 @@ export const SystemResetCenter: React.FC<SystemResetCenterProps> = ({
             {
               id: 'restore_demo' as ResetPresetId,
               title: 'بازگردانی داده‌های نمونه',
-              desc: 'بازیابی جداول به داده‌های نمونه آموزشی اولیه نرم‌افزار هلو',
+              desc: 'بازیابی جداول به داده‌های نمونه آموزشی اولیه سامانه',
               icon: RotateCcw,
               accent: 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50',
               border: 'hover:border-emerald-300 dark:hover:border-emerald-700',
