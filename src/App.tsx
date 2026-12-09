@@ -978,7 +978,7 @@ export default function App() {
                     <motion.div
                       layoutId={`${layoutPrefix}ActiveNav`}
                       transition={{ type: 'spring', stiffness: 360, damping: 30, mass: 0.75 }}
-                      className="absolute inset-0 rounded-xl bg-[#E4ECFF] dark:bg-[#3B66F5]/20 border border-[#3B66F5]/25 dark:border-[#4E78FF]/35 shadow-[0_0_24px_-8px_rgba(59,102,245,0.55)]"
+                      className="absolute inset-0 rounded-2xl bg-[#E4ECFF] dark:bg-[#3B66F5]/20 border border-[#3B66F5]/25 dark:border-[#4E78FF]/35 shadow-[0_0_24px_-8px_rgba(59,102,245,0.55)]"
                     >
                       <span
                         aria-hidden="true"
@@ -1503,7 +1503,7 @@ export default function App() {
             topBarPrefs.stickyHeader
               ? `sticky top-0 ${Z_LAYER.topChrome}`
               : `relative ${Z_LAYER.topChrome}`
-          } flex flex-col gap-0 bg-white/95 dark:bg-[#0B1224]/95 border-b border-slate-200/90 dark:border-slate-800/80`}
+          } mx-2 mt-2 rounded-[26px] overflow-hidden flex flex-col gap-0 bg-white/95 dark:bg-[#0B1224]/95 border border-slate-200/90 dark:border-slate-800/80 shadow-sm`}
         >
         {/* Crisp Docked Top Utility Bar */}
         <header
@@ -2680,7 +2680,7 @@ export default function App() {
         <nav
           aria-label="دسترسی سریع موبایل"
           data-bar-glass={topBarPrefs.glassStyle}
-          className={`md:hidden absolute bottom-2.5 sm:bottom-3.5 pb-[env(safe-area-inset-bottom)] left-1/2 -translate-x-1/2 w-[calc(100%-16px)] max-w-[420px] ${Z_LAYER.mobileDock} rounded-2xl apex-glass-bar px-1.5 py-1.5 no-print`}
+          className={`md:hidden absolute bottom-2.5 sm:bottom-3.5 pb-[env(safe-area-inset-bottom)] left-1/2 -translate-x-1/2 w-[calc(100%-16px)] max-w-[420px] ${Z_LAYER.mobileDock} rounded-[28px] apex-glass-bar px-2 py-2 no-print`}
         >
           <LayoutGroup id="mobile-bottom-dock">
             <div className="grid grid-cols-5 gap-1 min-w-0">
@@ -2742,7 +2742,7 @@ export default function App() {
                     onFocus={() => tab.prefetchMod && prefetchModule(tab.prefetchMod)}
                     onClick={tab.onClick}
                     aria-current={tab.isActive ? 'page' : undefined}
-                    className={`relative min-w-0 min-h-[44px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-[10px] font-semibold transition-colors cursor-pointer ${
+                    className={`relative min-w-0 min-h-[44px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-2xl text-[10px] font-semibold transition-colors cursor-pointer ${
                       tab.isActive
                         ? 'apex-mobile-dock-item--active text-indigo-700 dark:text-white'
                         : 'text-slate-700 dark:text-slate-200 hover:bg-slate-900/[0.04] dark:hover:bg-white/[0.05]'
