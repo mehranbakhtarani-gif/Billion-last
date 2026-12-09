@@ -1,9 +1,9 @@
-import React, { useId } from 'react';
-import { formatCompactMoney, toPersianDigits } from '../lib/format';
+import React, { useId, useState } from 'react';
+import { formatMoney, toPersianDigits } from '../lib/format';
 import { CurrencyUnit } from '../types/accounting';
 
 interface InlineSparklineProps {
-  /** Chronological series values (e.g. last 6 months) */
+  /** Chronological series values */
   values: number[];
   /** Optional unit for tooltip formatting */
   unit?: CurrencyUnit;
@@ -11,6 +11,7 @@ interface InlineSparklineProps {
   unitSuffix?: string;
   width?: number;
   height?: number;
+  labels?: string[];
 }
 
 /**
@@ -65,10 +66,13 @@ export const InlineSparkline: React.FC<InlineSparklineProps> = ({
   values,
   unit = 'IRR',
   unitSuffix,
-  width = 68,
-  height = 22,
+  width = 92,
+  height = 28,
+  labels,
 }) => {
   const gradId = useId();
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+
   const safeValues = values.length >= 2 ? values : [0, 0];
   const max = Math.max(...safeValues, 0);
   const total = safeValues.reduce((s, v) => s + v, 0);
@@ -93,8 +97,8 @@ export const InlineSparkline: React.FC<InlineSparklineProps> = ({
         ? '#f43f5e'
         : '#64748b';
 
-  const padX = 2;
-  const padY = 3;
+  const padX = 3;
+  const padY = 4;
   const innerW = width - padX * 2;
   const innerH = height - padY * 2;
 
@@ -102,53 +106,80 @@ export const InlineSparkline: React.FC<InlineSparklineProps> = ({
     const x = padX + (idx / Math.max(1, safeValues.length - 1)) * innerW;
     const normalized = max > 0 ? v / max : 0;
     const y = padY + innerH - normalized * innerH;
-    return { x, y };
+    return { x, y, value: v };
   });
 
   const linePoints = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
   const areaPoints = `${padX},${height - padY} ${linePoints} ${(width - padX).toFixed(1)},${height - padY}`;
   const lastPoint = coords[coords.length - 1];
 
-  const totalLabel = unitSuffix
-    ? `${toPersianDigits(Math.round(total).toLocaleString('en-US'))} ${unitSuffix}`
-    : formatCompactMoney(total, unit);
+  const activePoint = hoveredIdx !== null && coords[hoveredIdx] ? coords[hoveredIdx] : lastPoint;
+  const activeValue = activePoint?.value ?? 0;
+  const activeLabel = labels && hoveredIdx !== null && labels[hoveredIdx] ? labels[hoveredIdx] : `روز ${toPersianDigits((hoveredIdx ?? safeValues.length - 1) + 1)}`;
 
-  const trendLabel =
-    trend === 'up' ? 'روند صعودی' : trend === 'down' ? 'روند نزولی' : 'روند باثبات';
+  const formattedActiveVal = unitSuffix
+    ? `${toPersianDigits(Math.round(activeValue).toLocaleString('en-US'))} ${unitSuffix}`
+    : formatMoney(activeValue, unit, false);
 
   return (
-    <div
-      title={`روند ۶ ماهه: ${trendLabel} · مجموع ${totalLabel}`}
-      className="inline-flex items-center gap-1.5"
-    >
+    <div className="relative inline-flex flex-col items-start group">
+      {/* Tooltip on hover */}
+      {hoveredIdx !== null && (
+        <div className="absolute -top-8 left-1/2 -translate-x-1/2 z-30 px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-code whitespace-nowrap shadow-md pointer-events-none">
+          <span>{activeLabel}: </span>
+          <span className="font-bold text-teal-300">{formattedActiveVal}</span>
+        </div>
+      )}
+
       <svg
         width={width}
         height={height}
         viewBox={`0 0 ${width} ${height}`}
-        className="overflow-visible shrink-0"
-        aria-label={`نمودار روند ۶ ماهه (${trendLabel})`}
+        className="overflow-visible shrink-0 cursor-crosshair"
+        onMouseLeave={() => setHoveredIdx(null)}
+        onMouseMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          let nearestIdx = 0;
+          let minDst = Infinity;
+          coords.forEach((c, i) => {
+            const dst = Math.abs(c.x - x);
+            if (dst < minDst) {
+              minDst = dst;
+              nearestIdx = i;
+            }
+          });
+          setHoveredIdx(nearestIdx);
+        }}
       >
         <defs>
           <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={strokeColor} stopOpacity="0.28" />
+            <stop offset="0%" stopColor={strokeColor} stopOpacity="0.32" />
             <stop offset="100%" stopColor={strokeColor} stopOpacity="0.02" />
           </linearGradient>
         </defs>
+
         {total > 0 && <polygon points={areaPoints} fill={`url(#${gradId})`} />}
+        
         <polyline
           fill="none"
           stroke={strokeColor}
-          strokeWidth={1.6}
+          strokeWidth={1.8}
           strokeLinecap="round"
           strokeLinejoin="round"
           points={linePoints}
         />
-        {total > 0 && (
+
+        {/* Hover / Active Marker Circle */}
+        {activePoint && (
           <circle
-            cx={lastPoint.x}
-            cy={lastPoint.y}
-            r={2}
-            fill={strokeColor}
+            cx={activePoint.x}
+            cy={activePoint.y}
+            r={hoveredIdx !== null ? 3.5 : 2}
+            fill="#ffffff"
+            stroke={strokeColor}
+            strokeWidth={2}
+            className="transition-all duration-100"
           />
         )}
       </svg>

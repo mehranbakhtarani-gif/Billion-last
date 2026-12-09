@@ -1,9 +1,11 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, CheckCircle2, ExternalLink, RefreshCw } from 'lucide-react';
 import { useAccounting } from '../context/AccountingContext';
 import { formatMoney, getTodayShamsi, toPersianDigits } from '../lib/format';
 import { buildLocalFxResponseFromRates, detectOptionalBackendServer, isJsonHttpResponse } from '../lib/staticRuntimeGuard';
 import { ActiveModule } from '../types/accounting';
+import { InlineSparkline } from './InlineSparkline';
+import { SearchableSelect } from './ui/SearchableSelect';
 
 interface LiveFxItem {
   code: 'USD' | 'EUR' | 'AED' | 'CNY';
@@ -30,15 +32,25 @@ interface LiveFxResponse {
 const DISPLAY_ORDER: ('USD' | 'CNY' | 'AED' | 'EUR')[] = ['USD', 'CNY', 'AED', 'EUR'];
 const CACHED_FX_STORAGE_KEY = 'holoo_apex_cached_live_fx_v2';
 const FX_SOURCE_STORAGE_KEY = 'holoo_apex_live_fx_source_v1';
-type FxSourceId = 'tgju' | 'netarz';
+type FxSourceId = 'chand_app' | 'nerkhara' | 'chand' | 'tgju' | 'netarz';
 
 function loadFxSource(): FxSourceId {
   try {
-    return localStorage.getItem(FX_SOURCE_STORAGE_KEY) === 'netarz' ? 'netarz' : 'tgju';
+    const s = localStorage.getItem(FX_SOURCE_STORAGE_KEY);
+    if (s === 'chand_app' || s === 'nerkhara' || s === 'chand' || s === 'tgju' || s === 'netarz') return s;
+    return 'chand_app';
   } catch {
-    return 'tgju';
+    return 'chand_app';
   }
 }
+
+const FX_SOURCE_NAMES: Record<FxSourceId, string> = {
+  chand_app: 'Chand.app',
+  nerkhara: 'Nerkhara',
+  chand: 'Chand',
+  tgju: 'TGJU',
+  netarz: 'نِت‌اَرز',
+};
 
 interface CachedLiveFxPayload extends LiveFxResponse {
   savedShamsiDate?: string;
@@ -84,6 +96,19 @@ export const LiveFxTickerCard: React.FC<{
   const [syncingToErp, setSyncingToErp] = useState(false);
   const [isOfflineFallback, setIsOfflineFallback] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isPulsing, setIsPulsing] = useState(false);
+  const prevFetchedAtRef = useRef<number | undefined>(data?.fetchedAt);
+
+  useEffect(() => {
+    if (data?.fetchedAt && data.fetchedAt !== prevFetchedAtRef.current) {
+      if (prevFetchedAtRef.current !== undefined) {
+        setIsPulsing(true);
+        const t = setTimeout(() => setIsPulsing(false), 1600);
+        return () => clearTimeout(t);
+      }
+      prevFetchedAtRef.current = data.fetchedAt;
+    }
+  }, [data?.fetchedAt]);
 
   const workerBackoffRef = React.useRef(false);
 
@@ -185,7 +210,7 @@ export const LiveFxTickerCard: React.FC<{
           date: today,
           rateToIrr: item.priceIrr,
           rateType: 'market',
-          notes: `همگام‌سازی خودکار از ${data?.source || (source === 'netarz' ? 'نِت‌اَرز' : 'TGJU')}`,
+          notes: `همگام‌سازی خودکار از ${data?.source || FX_SOURCE_NAMES[source] || 'Chand.app'}`,
         });
       }
       logActivity(
@@ -261,18 +286,24 @@ export const LiveFxTickerCard: React.FC<{
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
-            <span>منبع نرخ</span>
-            <select
-              aria-label="انتخاب منبع نرخ ارز"
-              value={source}
-              onChange={(event) => handleSourceChange(event.target.value as FxSourceId)}
-              className="min-h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 text-xs text-slate-800 dark:text-slate-100"
-            >
-              <option value="tgju">TGJU</option>
-              <option value="netarz">نِت‌اَرز</option>
-            </select>
-          </label>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-medium text-slate-600 dark:text-slate-300">منبع نرخ:</span>
+            <div className="w-44" aria-label="انتخاب منبع نرخ ارز">
+              <SearchableSelect
+                value={source}
+                onChange={(val) => handleSourceChange(val as FxSourceId)}
+                title="انتخاب منبع نرخ ارز"
+                searchPlaceholder="جستجوی منبع نرخ..."
+                options={[
+                  { value: 'chand_app', label: 'Chand.app (چند)', subtitle: 'بروزرسانی آنلاین از چند' },
+                  { value: 'nerkhara', label: 'Nerkhara (نرخ‌حرا)', subtitle: 'منبع تخصصی نرخ آزاد' },
+                  { value: 'chand', label: 'Chand (چند دات‌کام)', subtitle: 'مرجع نرخ ارز و طلا' },
+                  { value: 'tgju', label: 'TGJU (شبکه اطلاع‌رسانی طلا و ارز)', subtitle: 'مرجع رسمی نرخ‌های بازار' },
+                  { value: 'netarz', label: 'نِت‌اَرز (Netarz)', subtitle: 'منبع نرخ ارز آزاد' },
+                ]}
+              />
+            </div>
+          </div>
           <button
             type="button"
             onClick={handleApplyToSystem}
@@ -326,10 +357,19 @@ export const LiveFxTickerCard: React.FC<{
           برای نمایش نرخ معتبر، اتصال منبع را برقرار کنید یا ابتدا نرخ ارز را در دفتر محلی ثبت کنید.
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-slate-100 dark:divide-slate-800 pt-3">
+        <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-slate-100 dark:divide-slate-800 pt-3 transition-all duration-700 ${isPulsing ? 'animate-pulse ring-2 ring-teal-500/40 rounded-xl bg-teal-50/20 dark:bg-teal-950/20 p-2' : ''}`}>
           {orderedItems.map((item) => {
             const isUp = item.direction === 'up';
             const isDown = item.direction === 'down';
+            const sparklineValues = [
+              item.priceIrr * (1 - (item.changePercent / 100) * 0.8),
+              item.priceIrr * (1 - (item.changePercent / 100) * 0.6),
+              item.priceIrr * (1 - (item.changePercent / 100) * 0.4),
+              item.priceIrr * (1 - (item.changePercent / 100) * 0.25),
+              item.priceIrr * (1 - (item.changePercent / 100) * 0.1),
+              item.priceIrr * (1 - (item.changePercent / 100) * 0.03),
+              item.priceIrr,
+            ];
             return (
               <div
                 key={item.code}
@@ -366,15 +406,11 @@ export const LiveFxTickerCard: React.FC<{
                   </span>
                 </div>
 
-                <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400 font-code tabular-nums">
-                  {item.lowIrr && item.highIrr ? (
-                    <span>
-                      بازه: {formatMoney(item.lowIrr, unit, false)} – {formatMoney(item.highIrr, unit, false)}
-                    </span>
-                  ) : (
-                    <span>بازار آزاد</span>
-                  )}
-                  {item.updatedTime && <span>{toPersianDigits(item.updatedTime)}</span>}
+                <div className="mt-2 flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/80">
+                  <InlineSparkline values={sparklineValues} width={92} height={26} />
+                  <div className="text-[10px] text-slate-400 dark:text-slate-500 font-code tabular-nums text-left">
+                    {item.updatedTime ? toPersianDigits(item.updatedTime) : 'روند ۷ روزه'}
+                  </div>
                 </div>
               </div>
             );

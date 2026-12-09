@@ -59,7 +59,7 @@ assert.ok(dashboardSource.indexOf('پیگیری‌ها و عملیات روزا�
 const chequeAlertsSource = fs.readFileSync(path.join(root, 'src/components/DashboardChequeAlerts.tsx'), 'utf8');
 const treasurySource = fs.readFileSync(path.join(root, 'src/components/TreasuryView.tsx'), 'utf8');
 assert.ok(chequeAlertsSource.includes("onNavigate('treasury', 'transfer', 'tr-transfer')") && treasurySource.includes("initialIntent === 'transfer'"), 'Bank shortfall transfer shortcut must open the transfer tab');
-assert.ok(tickerSource.includes('aria-label="انتخاب منبع نرخ ارز"') && tickerSource.includes('value="netarz"'), 'FX ticker must expose a selectable second source');
+assert.ok(tickerSource.includes('aria-label="انتخاب منبع نرخ ارز"') && tickerSource.includes('netarz'), 'FX ticker must expose a selectable second source');
 assert.ok(serverSource.includes("'/api/live-fx'") && serverSource.includes('tgju.org') && serverSource.includes('alanchand.com'), 'Optional local server must handle /api/live-fx with TGJU and AlanChand support');
 
 const defaults = createDefaultDashboardLayout();
