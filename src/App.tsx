@@ -296,6 +296,27 @@ export default function App() {
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  // Capture the exact pointer origin before a click changes the interface.
+  // Delegation keeps existing accounting callbacks and keyboard behavior intact.
+  useEffect(() => {
+    const captureOrigin = (event: PointerEvent) => {
+      const rawTarget = event.target;
+      if (!(rawTarget instanceof Element)) return;
+      const target = rawTarget.closest<HTMLElement>('button, [role="button"], [data-origin-motion]');
+      if (!target || target.matches(':disabled, [aria-disabled="true"]')) return;
+      const rect = target.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const x = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
+      const y = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100));
+      target.style.setProperty('--motion-origin-x', x + '%');
+      target.style.setProperty('--motion-origin-y', y + '%');
+      target.dataset.originMotion = 'true';
+      target.dataset.pressable = 'true';
+    };
+    document.addEventListener('pointerdown', captureOrigin, true);
+    return () => document.removeEventListener('pointerdown', captureOrigin, true);
+  }, []);
+
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
     const mqCompact = window.matchMedia('(max-width: 479px)');
@@ -2653,8 +2674,13 @@ export default function App() {
             zenTableMode ? 'max-w-none' : 'max-w-[1440px]'
           } w-full mx-auto focus:outline-none`}
         >
-          <div
+          <motion.div
             key={activeModule === 'dashboard' && activeSubKey === 'dash-analytics' ? 'dashboard:analytics' : activeModule}
+            layout
+            layoutId="billion-active-module-surface"
+            initial={{ opacity: 0, y: 9, scale: 0.996 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ layout: { type: 'spring', stiffness: 360, damping: 34 }, opacity: { duration: 0.18 }, y: { duration: 0.22 } }}
             className="apex-module-enter"
           >
             <Suspense fallback={<ModuleSkeletonFallback activeModule={activeModule} />}>
@@ -2767,7 +2793,7 @@ export default function App() {
                   />
                 )}
             </Suspense>
-          </div>
+          </motion.div>
         </main>
 
         {/* Floating Elevated Pill-Rounded Glassmorphic Mobile Bottom Tab Dock (< md only) */}
