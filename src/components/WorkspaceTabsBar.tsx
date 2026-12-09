@@ -216,7 +216,7 @@ export const WorkspaceTabsBar: React.FC<WorkspaceTabsBarProps> = ({
       role="tablist"
       aria-label="تب‌های باز فضای کاری"
       data-bar-glass={barGlassStyle}
-      className={`no-print mt-0 px-3 sm:px-5 py-1.5 min-w-0 flex items-center justify-between gap-2 relative ${Z_LAYER.workspaceTabs} bg-[#F8FAFE] dark:bg-[#0D1429] ${
+      className={`no-print mt-0 px-3 sm:px-5 py-1.5 min-w-0 flex items-center justify-between gap-2 relative rounded-b-2xl ${Z_LAYER.workspaceTabs} bg-[#F8FAFE] dark:bg-[#0D1429] ${
         hasBelowBar ? 'border-b border-slate-200/75 dark:border-slate-800/70' : ''
       }`}
     >
@@ -250,7 +250,7 @@ export const WorkspaceTabsBar: React.FC<WorkspaceTabsBarProps> = ({
                       handleSelectTab(tab);
                     }
                   }}
-                  className={`group relative min-w-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11.5px] whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  className={`group relative min-w-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-[11.5px] whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     isActive
                       ? 'text-[#2554EB] dark:text-[#8CA8FF] font-semibold'
                       : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-white/[0.06] hover:text-slate-900 dark:hover:text-white'
@@ -261,7 +261,7 @@ export const WorkspaceTabsBar: React.FC<WorkspaceTabsBarProps> = ({
                       layoutId="workspace-active-tab-glass"
                       transition={FILTER_PILL_SPRING}
                       aria-hidden="true"
-                      className="absolute inset-0 rounded-lg bg-white dark:bg-[#15203E] border border-slate-200/95 dark:border-[#3B66F5]/35 shadow-xs transform-gpu will-change-transform"
+                      className="absolute inset-0 rounded-xl bg-white dark:bg-[#15203E] border border-slate-200/95 dark:border-[#3B66F5]/35 shadow-xs transform-gpu will-change-transform"
                     />
                   )}
                   <span title={tab.label} className="relative z-10 min-w-0 max-w-[230px] truncate">{tab.label}</span>
